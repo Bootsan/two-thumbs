@@ -85,6 +85,18 @@ export class Words {
         });
     }
 
+    get _onLetters() {
+        const {_currentPage: page, _layers: pages} = this._keyboard;
+        return !!page && (page === pages?.['default'] || page === pages?.['shift']);
+    }
+
+    pageChanged(keyboard) {
+        if (keyboard !== this._keyboard || this._onLetters === this._wereLetters)
+            return;
+        this._wereLetters = this._onLetters;
+        this._ask();
+    }
+
     get buttons() {
         return this._buttons;
     }
@@ -216,7 +228,8 @@ export class Words {
     }
 
     _ask() {
-        if (this._text === null || !this.allowed || !this._keyboard?.mapped) {
+        if (this._text === null || !this.allowed || !this._keyboard?.mapped || !this._onLetters) {
+            this._number++; // an answer on its way no longer counts
             this._show([]);
             return;
         }
@@ -226,21 +239,26 @@ export class Words {
         this._send({n: ++this._number, before: this._text.slice(-400), shift: !!page && page === pages?.['shift']});
     }
 
-    // Automatic: French speakers often write English too. Other languages have no words yet, so no bar.
+    // Automatic, from the language and regional formats of the system, and from the keyboard layouts:
+    // many French speakers keep their system in English. Other languages have no words yet, so no bar.
     get _languages() {
         const choice = this._settings.get_string('word-languages');
         if (choice !== 'auto')
             return choice;
         const system = GLib.get_language_names()[0];
-        if (system.startsWith('fr'))
+        const region = new Gio.Settings({schema_id: 'org.gnome.system.locale'}).get_string('region');
+        const formats = ['LC_TIME', 'LC_NUMERIC', 'LC_MONETARY'].map(name => GLib.getenv(name) ?? '');
+        const sources = new Gio.Settings({schema_id: 'org.gnome.desktop.input-sources'})
+            .get_value('sources').deepUnpack().map(([, id]) => id);
+        if ([system, region, ...formats, ...sources].some(name => /^fr([_+]|$)/.test(name)))
             return 'fr,en';
         return /^(en|C|POSIX)/.test(system) ? 'en' : '';
     }
 
     // Typos depend on which keys touch each other: QWERTY, AZERTY, QWERTZ...
     _sendLayout() {
-        const {_currentPage: page, _layers: pages} = this._keyboard;
-        if (page === this._layoutPage || page !== pages?.['default'] && page !== pages?.['shift'])
+        const page = this._keyboard._currentPage;
+        if (page === this._layoutPage)
             return;
         this._layoutPage = page;
         const letters = page.get_children()

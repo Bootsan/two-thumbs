@@ -70,7 +70,9 @@ s'efface dans les réglages.
 ## Limites connues
 
 - Les mots proposés n'existent qu'en français et en anglais. Sur un système dans une autre langue, la
-  barre reste cachée tant qu'on n'a pas choisi une langue dans les réglages.
+  barre reste cachée tant qu'on n'a pas choisi une langue dans les réglages. Le français s'active tout seul
+  si la langue du système, les formats régionaux ou une disposition de clavier sont français ; sinon, il se
+  choisit dans les réglages.
 - La suite des phrases est devinée d'après des livres : le ton est parfois un peu littéraire.
 - L'extension modifie des parties internes de GNOME Shell : une nouvelle version de GNOME peut la casser.
 - Essayée sur une seule vraie tablette, et dans des sessions GNOME 50 et 51 virtuelles avec toucher simulé.

@@ -337,7 +337,7 @@ export default class TwoThumbsExtension extends Extension {
             const [columns, rows] = this._currentPage.getRatio();
             this._aspectContainer.setRatio(columns * MAX_STRETCH, rows);
             this._emojiSelection._bottomRow.setRatio(columns * MAX_STRETCH, 1);
-            this._ttUpdateBar?.();
+            extension._words?.pageChanged(this);
         });
 
         this._injections.overrideMethod(proto, '_relayout', () => function () {
@@ -550,14 +550,12 @@ export default class TwoThumbsExtension extends Extension {
         });
     }
 
-    // With our words the bar is there from the start, except on digits and signs, and in fields that
-    // have no use for it.
+    // With our words the bar is there from the start, except in fields that have no use for it. It
+    // stays, empty, on the pages of digits and signs, so that the window does not move.
     _prepareWords(keyboard) {
         this._words.attach(keyboard, word => this._typeWord(keyboard, word));
         const updateBar = () => {
-            const {_currentPage: page, _layers: pages} = keyboard;
-            const letters = page === pages?.['default'] || page === pages?.['shift'];
-            const visible = letters && (this._words?.allowed ?? false);
+            const visible = this._words?.allowed ?? false;
             if (visible === keyboard._ttSuggestions)
                 return;
             keyboard._ttSuggestions = visible;
@@ -567,7 +565,6 @@ export default class TwoThumbsExtension extends Extension {
                 keyboard._suggestions.add_style_class_name('two-thumbs-empty');
             keyboard._relayout();
         };
-        keyboard._ttUpdateBar = updateBar;
         for (const signal of ['purpose-changed', 'content-hints-changed'])
             keyboard._keyboardController.connect(signal, updateBar);
         this._later(0, () => {

@@ -70,7 +70,8 @@ turn it off or erase the words in the settings.
 ## Known limits
 
 - Suggestions exist only in French and English. On a system in another language the bar stays hidden
-  unless you choose a language in the settings.
+  unless you choose a language in the settings. French is turned on by itself if the system language, the
+  regional formats or a keyboard layout is French; otherwise choose it in the settings.
 - The next-word suggestions come from books, so they can sound a little literary.
 - It changes private parts of GNOME Shell, so a new GNOME version can break it.
 - Tried on one real tablet, and in virtual GNOME 50 and 51 sessions with simulated touch.
