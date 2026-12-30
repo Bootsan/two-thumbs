@@ -22,7 +22,7 @@ built into GNOME, so it still opens on its own, on the lock screen too.
 - **Full width**, in portrait and in landscape, with an adjustable height.
 - **Word suggestions** in French and English, together or one at a time. Tap a word to use it: nothing is
   corrected behind your back. Missing accents and common typos are handled (`etre` → `être`,
-  `recieve` → `receive`).
+  `recieve` → `receive`). Tap a word already written to see what could replace it.
 - **Move the cursor**: long press on the space bar, then slide.
 - **Accents**: long press, slide, release.
 - **Letter popups** above your finger, never while typing a password.

@@ -574,9 +574,19 @@ export default class TwoThumbsExtension extends Extension {
     }
 
     _typeWord(keyboard, word) {
-        const {erase, type} = this._words?.replace(word) ?? {};
-        if (!type)
+        const {eraseAfter, erase, type} = this._words?.replace(word) ?? {};
+        if (type === undefined)
             return;
+        if (eraseAfter) {
+            const controller = keyboard._keyboardController;
+            this._words.eraseAfter(eraseAfter);
+            keyboard._ttSend(() => {
+                for (let i = 0; i < eraseAfter; i++) {
+                    controller.keyvalPress(Clutter.KEY_Delete);
+                    controller.keyvalRelease(Clutter.KEY_Delete);
+                }
+            });
+        }
         if (erase)
             this._erase(keyboard, erase);
         keyboard._keyboardController.commit(type, new Set()).then(() => {

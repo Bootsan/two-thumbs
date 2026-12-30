@@ -10,6 +10,7 @@ import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 const COUNT = 3;
+const REST_OF_WORD = /^\p{L}*(?:['’-]\p{L}+)*/u;
 const TOKEN = /\p{L}+(?:['’-]\p{L}+)*['’]?$/u;
 // The application takes a moment to report its text after a key.
 const SYNC_DELAY = 180;
@@ -26,6 +27,9 @@ export class Words {
         this._number = 0;
         this._failures = 0;
         this._text = null; // text before the cursor, null when unknown
+        this._following = ''; // text after the cursor
+        this._pending = ''; // typed while the text was unknown
+        this._tapped = false; // the cursor was put there with a finger
         this._recent = [];
         this._lastTyped = 0;
         this._lastText = 0;
@@ -123,8 +127,19 @@ export class Words {
         return this._text?.match(TOKEN)?.[0] ?? '';
     }
 
+    // The end of the word, when the cursor is inside it.
+    get _wordEnd() {
+        const [end] = this._following.match(REST_OF_WORD);
+        return this.token || /^\p{L}/u.test(end) ? end : '';
+    }
+
+    get _state() {
+        return `${this._text}|${this._following.slice(0, COMPARED_LENGTH)}`;
+    }
+
     forgetText() {
         this._text = null;
+        this._following = this._pending = '';
         this._recent = [];
         this._spaceAdded = false;
         this._show([]);
@@ -134,6 +149,7 @@ export class Words {
     // A finger on the window may have moved the cursor or emptied the field.
     tap() {
         this._recent = [];
+        this._tapped = true;
         const [text] = Main.inputMethod.getSurroundingText();
         if (text === null || text === undefined)
             this.forgetText();
@@ -142,7 +158,13 @@ export class Words {
 
     // Called for every piece of text, before it is sent. Returns how many letters to erase first.
     type(text) {
-        const word = this.token;
+        // Unknown is not empty: the word may already have letters. Wait for the application to say.
+        if (this._text === null && typeof Main.inputMethod.getSurroundingText()[0] === 'string') {
+            this._pending += text;
+            this._lastTyped = GLib.get_monotonic_time();
+            return 0;
+        }
+        const word = this._wordEnd ? '' : this.token;
         const glue = this._spaceAdded && GLUED.includes(text);
         this._setTyped((this._text ?? '').slice(0, glue ? -1 : undefined) + text);
         if (word && !this._wordSuggested && !/^[\p{L}'’-]/u.test(text) && this._mayLearn())
@@ -152,6 +174,11 @@ export class Words {
     }
 
     erase(count = 1) {
+        if (this._text === null) {
+            this._pending = [...this._pending].slice(0, -count).join('');
+            this._lastTyped = GLib.get_monotonic_time();
+            return;
+        }
         for (let i = 0; i < count; i++)
             this._setTyped([...this._text ?? ''].slice(0, -1).join(''));
     }
@@ -161,17 +188,29 @@ export class Words {
         this._setTyped(null);
     }
 
-    // What to erase and type for this word, or null if it no longer matches the text.
+    // The letters after the cursor are about to be erased.
+    eraseAfter(count) {
+        this._recent.push({date: GLib.get_monotonic_time(), whole: this._text + this._following});
+        this._following = [...this._following].slice(count).join('');
+    }
+
+    // What to erase on each side of the cursor and type for this word, or null if it no longer
+    // matches the text.
     replace(word) {
         const token = this.token;
-        if (this._asked !== this._text && !word.toLowerCase().startsWith(token.toLowerCase()))
+        if (this._asked !== this._state && (this._wordEnd || !word.toLowerCase().startsWith(token.toLowerCase())))
             return null;
         const [old, added] = [[...token], [...word]];
         let common = 0;
         while (common < old.length && old[common] === added[common])
             common++;
-        const resume = word.endsWith("'") ? '' : ' ';
-        return {erase: old.length - common, type: added.slice(common).join('') + resume};
+        const end = this._wordEnd;
+        const spaced = /^[\s,.;:!?)]/.test(this._following.slice(end.length)) && this._following.slice(end.length) !== '\n';
+        const resume = word.endsWith("'") || spaced ? '' : ' ';
+        return {
+            eraseAfter: [...end].length, erase: old.length - common,
+            type: added.slice(common).join('') + resume,
+        };
     }
 
     wordChosen() {
@@ -184,9 +223,11 @@ export class Words {
         if (text === null)
             this._recent = [];
         else if (this._text !== null)
-            this._recent.push({date: now, end: this._text.slice(-COMPARED_LENGTH)});
+            this._recent.push({date: now, whole: this._text + this._following});
         this._text = text;
-        this._spaceAdded = false;
+        if (text === null)
+            this._following = this._pending = '';
+        this._spaceAdded = this._tapped = false;
         this._lastTyped = now;
         this._ask();
         this._syncLater();
@@ -206,16 +247,54 @@ export class Words {
         if (text === null || text === undefined)
             return;
         // Firefox returns a non-breaking space at the end of the text.
-        const letters = [...text.replaceAll('\u00a0', ' ')];
-        const before = letters.slice(0, cursor).join('');
-        // In the middle of a word or on a selection, nothing to suggest.
-        const free = cursor === anchor && !/^\p{L}/u.test(letters[cursor] ?? '');
-        const known = free ? before : null;
-        const limit = GLib.get_monotonic_time() - MEMORY * 1000;
-        this._recent = this._recent.filter(({date}) => date > limit);
-        if (known === this._text || this._recent.some(({end}) => end === known?.slice(-COMPARED_LENGTH)))
+        const clean = text.replaceAll('\u00a0', ' ');
+        const letters = [...clean];
+        // On a selection, nothing to suggest.
+        if (cursor !== anchor) {
+            this._setText(null, '');
             return;
-        this._text = known;
+        }
+        if (this._text !== null) {
+            if (!this._isLate(clean, cursor))
+                this._setText(letters.slice(0, cursor).join(''), letters.slice(cursor).join(''));
+            return;
+        }
+
+        let at = cursor, last = '';
+        const typed = this._pending;
+        if (typed && !letters.slice(0, cursor).join('').endsWith(typed)) {
+            // The last letter is missing from the text, but the cursor has often moved already.
+            [last] = [...typed].slice(-1);
+            const end = clean.endsWith('\n') ? letters.length - 1 : letters.length;
+            at = cursor >= end ? end : cursor - 1;
+            this._recent.push({date: GLib.get_monotonic_time(), whole: clean});
+        }
+        this._setText(letters.slice(0, at).join('') + last, letters.slice(at).join(''));
+    }
+
+    // Firefox announces the new cursor with the text from before the last key, sometimes followed by the
+    // line break that rich text editors keep at the end. Such a text says nothing new.
+    _isLate(text, cursor) {
+        if (text === '\n' && this._text)
+            return true;
+        const now = GLib.get_monotonic_time();
+        this._recent = this._recent.filter(({date}, i, all) => date > now - MEMORY * 1000 || i === all.length - 1);
+        // An empty line may be announced as a lone line break, gone once a letter is there.
+        const trim = whole => whole.replace(/^\n+/, '');
+        cursor -= text.length - trim(text).length;
+        text = trim(text);
+        const place = [...trim(this._text)].length;
+        const same = whole => trim(whole) === text || `${trim(whole)}\n` === text;
+        if (same(this._text + this._following))
+            return cursor === place;
+        return this._recent.some(({date, whole}) => same(whole) &&
+            (cursor === place || date > now - MEMORY * 1000 && cursor >= [...trim(whole)].length));
+    }
+
+    _setText(text, following) {
+        this._text = text;
+        this._following = following;
+        this._pending = '';
         this._spaceAdded = false;
         this._ask();
     }
@@ -233,10 +312,16 @@ export class Words {
             this._show([]);
             return;
         }
-        this._asked = this._text;
+        this._asked = this._state;
         this._sendLayout();
         const {_currentPage: page, _layers: pages} = this._keyboard;
-        this._send({n: ++this._number, before: this._text.slice(-400), shift: !!page && page === pages?.['shift']});
+        // On a word already written, suggest what could take its place.
+        const end = this._wordEnd;
+        this._send({
+            n: ++this._number, before: this._text.slice(-400) + end,
+            shift: !!page && page === pages?.['shift'],
+            replace: !!end || this._tapped && !!this.token,
+        });
     }
 
     // Automatic, from the language and regional formats of the system, and from the keyboard layouts:

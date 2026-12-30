@@ -6,6 +6,7 @@ Reads JSON lines, answers in JSON. Nothing leaves the machine.
   {"n": 1, "before": "text before the cursor"}  -> {"n": 1, "words": ["texture", ...]}
   {"learn": "word"}                             remembers a typed word
   {"neighbours": {"a": "qsz", ...}}             which keys touch each other on this layout
+"replace": true asks for words that could take the place of the last one, even if it is right.
 "shift": true asks for a capital on the next word (Shift key active).
 Options: --languages fr,en   or   --forget to erase the learned words.
 """
@@ -164,7 +165,7 @@ class Engine:
         names = {i: w for i, _, w, _, _ in self._words(f"id in ({','.join(map(str, best))})")}
         return [names[i] for i in best]
 
-    def _complete(self, token, language, nexts):
+    def _complete(self, token, language, nexts, replace=False):
         typed = key(token)
         if not typed:
             return []
@@ -202,9 +203,15 @@ class Engine:
             if len(typed) >= 5 and not exact and max(scores.values(), default=-99) < -6.3:
                 for variant, cost in variants.items():
                     add(self._starting(variant, 3), cost + 0.3)
-        return sorted((w for w in scores if scores[w] > -9.5), key=scores.get, reverse=True)
+        lowest = -9.5
+        if replace:
+            lowest = -14
+            # Other endings: "mangé" for "manger", "demande" for "demain".
+            for cut in range(1, min(3, len(typed) - 2) + 1):
+                add(self._starting(typed[:-cut], 12), 1.5 + cut)
+        return sorted((w for w in scores if scores[w] > lowest), key=scores.get, reverse=True)
 
-    def suggest(self, before, count=3, shift=False):
+    def suggest(self, before, count=3, shift=False, replace=False):
         before = before[-400:].replace("’", "'")
         found = TOKEN.search(before)
         token = found.group() if found else ""
@@ -224,7 +231,7 @@ class Engine:
             if shift or starting and re.search(r"[.!?]\s+$", rest):
                 words = [w[:1].upper() + w[1:] for w in words]
         else:
-            words = self._complete(token, language, nexts)
+            words = self._complete(token, language, nexts, replace)
             if "fr" in self.languages:
                 words = self._french_elision(token, language, words)
 
@@ -304,7 +311,8 @@ def serve(languages):
             if "neighbours" in request:
                 engine.neighbours = {k: v for k, v in request["neighbours"].items() if k in ALPHABET}
                 continue
-            words = engine.suggest(request["before"], shift=request.get("shift", False))
+            words = engine.suggest(request["before"], shift=request.get("shift", False),
+                                   replace=request.get("replace", False))
         except (ValueError, KeyError, sqlite3.Error) as error:
             print(f"words.py: {error}", file=sys.stderr)
             continue
