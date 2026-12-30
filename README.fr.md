@@ -22,7 +22,7 @@ celui de GNOME, qui s'ouvre donc toujours tout seul, y compris sur l'écran de v
 - **Pleine largeur**, en portrait et en paysage, avec une hauteur réglable.
 - **Mots proposés** en français et en anglais, ensemble ou séparément. On touche un mot pour le prendre :
   rien n'est corrigé dans ton dos. Les accents oubliés et les fautes de frappe courantes sont compris
-  (`etre` → `être`, `daccord` → `d'accord`).
+  (`etre` → `être`, `daccord` → `d'accord`). Touchez un mot déjà écrit pour voir par quoi le remplacer.
 - **Déplacer le curseur** : appui long sur Espace, puis glisser.
 - **Accents** : appui long, glisser, relâcher.
 - **Bulle des lettres** au-dessus du doigt, jamais pendant la saisie d'un mot de passe.
