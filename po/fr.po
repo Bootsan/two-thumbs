@@ -1,0 +1,112 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: two-thumbs\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Key height"
+msgstr "Hauteur des touches"
+
+msgid "In % of the screen height. The keyboard changes live."
+msgstr "En % de la hauteur de l'écran. Le clavier change en direct."
+
+msgid "Portrait"
+msgstr "Portrait"
+
+msgid "Landscape"
+msgstr "Paysage"
+
+msgid "Look"
+msgstr "Aspect"
+
+msgid "Colours"
+msgstr "Couleurs"
+
+msgid "Same as GNOME"
+msgstr "Comme GNOME"
+
+msgid "Light"
+msgstr "Clair"
+
+msgid "Dark"
+msgstr "Sombre"
+
+msgid "Letter popups"
+msgstr "Bulle des lettres"
+
+msgid "If TouchUp shows its own, those are kept instead."
+msgstr "Si TouchUp montre les siennes, ce sont elles qui restent."
+
+msgid "Suggested words"
+msgstr "Mots proposés"
+
+msgid "Word bar"
+msgstr "Barre de mots"
+
+msgid "Three words above the keys."
+msgstr "Trois mots au-dessus des touches."
+
+msgid "Languages"
+msgstr "Langues"
+
+msgid "Same as the system"
+msgstr "Comme le système"
+
+msgid "French and English"
+msgstr "Français et anglais"
+
+msgid "English"
+msgstr "Anglais"
+
+msgid "French"
+msgstr "Français"
+
+msgid "Remember my words"
+msgstr "Retenir mes mots"
+
+msgid "Names, jargon… Kept on this device, never passwords."
+msgstr "Prénoms, jargon… Gardés sur cet appareil, jamais les mots de passe."
+
+msgid "Remembered words"
+msgstr "Mots retenus"
+
+msgid "Erase"
+msgstr "Effacer"
+
+msgid "Erased."
+msgstr "Effacés."
+
+msgid "They could not be erased."
+msgstr "Impossible de les effacer."
+
+msgid "Vibration"
+msgstr "Vibration"
+
+msgid "Vibrate on each key"
+msgstr "Vibrer à chaque touche"
+
+msgid "Strength (%)"
+msgstr "Force (%)"
+
+msgid "Duration (milliseconds)"
+msgstr "Durée (millisecondes)"
+
+msgid "Vibration motor"
+msgstr "Moteur de vibration"
+
+msgid "Try"
+msgstr "Essayer"
+
+msgid "Ready (%s)."
+msgstr "Prêt (%s)."
+
+msgid "Vibration sent to %s."
+msgstr "Vibration envoyée à %s."
+
+msgid "No vibration motor found."
+msgstr "Aucun moteur de vibration trouvé."
+
+msgid "Motor found (%s), but access is not allowed. Run install.sh again."
+msgstr "Moteur trouvé (%s), mais sans autorisation. Relance install.sh."

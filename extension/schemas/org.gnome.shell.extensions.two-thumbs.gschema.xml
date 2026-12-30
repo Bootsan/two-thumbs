@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.two-thumbs" path="/org/gnome/shell/extensions/two-thumbs/">
+    <key name="height-portrait" type="i">
+      <range min="16" max="42"/>
+      <default>24</default>
+      <summary>Height of the keys in portrait, in % of the screen</summary>
+    </key>
+    <key name="height-landscape" type="i">
+      <range min="24" max="44"/>
+      <default>36</default>
+      <summary>Height of the keys in landscape, in % of the screen</summary>
+    </key>
+    <key name="theme" type="s">
+      <choices>
+        <choice value="auto"/>
+        <choice value="light"/>
+        <choice value="dark"/>
+      </choices>
+      <default>'auto'</default>
+      <summary>Colours: auto follows the GNOME dark style</summary>
+    </key>
+    <key name="popups" type="b">
+      <default>true</default>
+      <summary>Popup with the letter above the finger</summary>
+    </key>
+    <key name="vibration" type="b">
+      <default>true</default>
+      <summary>Small vibration on each key</summary>
+    </key>
+    <key name="vibration-strength" type="i">
+      <range min="10" max="100"/>
+      <default>50</default>
+      <summary>Strength of the vibration, in %</summary>
+    </key>
+    <key name="vibration-duration" type="i">
+      <range min="5" max="60"/>
+      <default>15</default>
+      <summary>Length of the vibration, in milliseconds</summary>
+    </key>
+    <key name="words" type="b">
+      <default>true</default>
+      <summary>Suggested words above the keys</summary>
+    </key>
+    <key name="word-languages" type="s">
+      <choices>
+        <choice value="auto"/>
+        <choice value="fr,en"/>
+        <choice value="en"/>
+        <choice value="fr"/>
+      </choices>
+      <default>'auto'</default>
+      <summary>Languages of the suggested words: auto follows the system language</summary>
+    </key>
+    <key name="learn-words" type="b">
+      <default>true</default>
+      <summary>Remember typed words that are not in the dictionary</summary>
+    </key>
+    <key name="words-forgotten" type="i">
+      <default>0</default>
+      <summary>Changes when the learned words have just been erased</summary>
+    </key>
+  </schema>
+</schemalist>

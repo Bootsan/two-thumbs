@@ -1,0 +1,181 @@
+/* Two Thumbs. Everything is limited to .two-thumbs, set by the extension. */
+
+/* ---------- Shapes ---------- */
+.two-thumbs #keyboard {
+  box-shadow: none;
+}
+.two-thumbs #keyboard .key-container {
+  padding: 4px;
+}
+.two-thumbs #keyboard .keyboard-key {
+  font-size: 1em;
+}
+.two-thumbs .keyboard-key {
+  font-size: 26px;
+  font-weight: 400;
+  border: none;
+  border-radius: 8px;
+  padding: 0;
+  transition-duration: 0ms;
+}
+.two-thumbs #keyboard .keyboard-key.default-key {
+  font-size: 0.8em;
+}
+.two-thumbs .keyboard-key StIcon {
+  icon-size: 26px;
+}
+
+/* ---------- Suggestions: spread over the full width ---------- */
+.two-thumbs #keyboard .word-suggestions {
+  height: 44px;
+  min-height: 0;
+  padding: 0 4px;
+  spacing: 0;
+  font-size: 17px;
+  font-weight: 400;
+}
+.two-thumbs #keyboard .word-suggestions.two-thumbs-empty {
+  height: 6px;
+}
+.two-thumbs #keyboard .word-suggestions StButton {
+  margin: 4px 2px;
+  padding: 0 8px;
+  border-radius: 8px;
+}
+
+/* Our three words: no frame. */
+.two-thumbs #keyboard .word-suggestions StButton.two-thumbs-word {
+  margin: 4px 0;
+  background-color: transparent;
+  box-shadow: none;
+  border: none;
+  font-size: 18px;
+}
+
+/* ---------- Accent menu (long press) ---------- */
+.two-thumbs .keyboard-subkeys-boxpointer {
+  -arrow-border-radius: 14px;
+  -arrow-border-width: 0;
+  -arrow-base: 18px;
+  -arrow-rise: 8px;
+}
+.two-thumbs .keyboard-subkeys-boxpointer .key-container {
+  padding: 6px;
+  spacing: 4px;
+}
+.two-thumbs .keyboard-subkeys-boxpointer .keyboard-key {
+  font-size: 24px;
+  box-shadow: none;
+}
+
+/* ---------- Dark ---------- */
+.two-thumbs-dark #keyboard {
+  background-color: #2b2b2d;
+}
+.two-thumbs-dark .keyboard-key {
+  color: #ffffff;
+  background-color: #6a6a6c;
+  box-shadow: 0 1px 0 0 rgba(0, 0, 0, 0.45);
+}
+.two-thumbs-dark .keyboard-key:hover {
+  background-color: #6a6a6c;
+}
+.two-thumbs-dark .keyboard-key:active,
+.two-thumbs-dark .keyboard-key:checked {
+  background-color: #474749;
+}
+.two-thumbs-dark .keyboard-key.default-key,
+.two-thumbs-dark .keyboard-key.default-key:hover {
+  color: #ffffff;
+  background-color: #474749;
+}
+.two-thumbs-dark .keyboard-key.default-key:active {
+  background-color: #6a6a6c;
+}
+.two-thumbs-dark .keyboard-key.default-key.two-thumbs-shift,
+.two-thumbs-dark .keyboard-key.default-key.two-thumbs-shift:hover,
+.two-thumbs-dark .keyboard-key.default-key:latched {
+  color: #1c1c1e;
+  background-color: #ffffff;
+}
+.two-thumbs-dark #keyboard .word-suggestions,
+.two-thumbs-dark #keyboard .word-suggestions StButton {
+  color: #ffffff;
+}
+.two-thumbs-dark #keyboard .word-suggestions StButton:active {
+  background-color: #5a5a5c;
+}
+.two-thumbs-dark .two-thumbs-popup {
+  color: #ffffff;
+  -popup-background: #6a6a6c;
+}
+.two-thumbs-dark .keyboard-subkeys-boxpointer {
+  -arrow-background-color: #6a6a6c;
+}
+
+/* ---------- Light ---------- */
+.two-thumbs-light #keyboard {
+  background-color: #d2d4da;
+}
+.two-thumbs-light .keyboard-key {
+  color: #000000;
+  background-color: #ffffff;
+  box-shadow: 0 1px 0 0 rgba(0, 0, 0, 0.32);
+}
+.two-thumbs-light .keyboard-key:hover {
+  background-color: #ffffff;
+}
+.two-thumbs-light .keyboard-key:active,
+.two-thumbs-light .keyboard-key:checked {
+  background-color: #b0b4be;
+}
+.two-thumbs-light .keyboard-key.default-key,
+.two-thumbs-light .keyboard-key.default-key:hover {
+  color: #000000;
+  background-color: #b0b4be;
+}
+.two-thumbs-light .keyboard-key.default-key:active,
+.two-thumbs-light .keyboard-key.default-key.two-thumbs-shift,
+.two-thumbs-light .keyboard-key.default-key.two-thumbs-shift:hover,
+.two-thumbs-light .keyboard-key.default-key:latched {
+  background-color: #ffffff;
+}
+.two-thumbs-light #keyboard .word-suggestions,
+.two-thumbs-light #keyboard .word-suggestions StButton {
+  color: #000000;
+}
+.two-thumbs-light #keyboard .word-suggestions StButton:active {
+  background-color: #ffffff;
+}
+.two-thumbs-light .two-thumbs-popup {
+  color: #000000;
+  -popup-background: #ffffff;
+}
+.two-thumbs-light .keyboard-subkeys-boxpointer {
+  -arrow-background-color: #ffffff;
+}
+
+/* Letter touched in the accent menu. */
+.two-thumbs .keyboard-subkeys-boxpointer .keyboard-key.two-thumbs-choice,
+.two-thumbs .keyboard-subkeys-boxpointer .keyboard-key:active,
+.two-thumbs .keyboard-subkeys-boxpointer .keyboard-key:hover {
+  color: #ffffff;
+  background-color: #0a84ff;
+}
+
+/* ---------- Emoji ---------- */
+.two-thumbs #keyboard .emoji-page .keyboard-key,
+.two-thumbs #keyboard .emoji-page .keyboard-key:hover {
+  font-size: 1.3em;
+  background-color: transparent;
+  box-shadow: none;
+}
+.two-thumbs #keyboard .page-indicator .page-indicator-icon {
+  background-color: #8e8e93;
+}
+
+/* ---------- Moving the cursor: the letters fade out ---------- */
+.two-thumbs #keyboard.two-thumbs-cursor .keyboard-key,
+.two-thumbs #keyboard.two-thumbs-cursor .keyboard-key.default-key {
+  color: transparent;
+}

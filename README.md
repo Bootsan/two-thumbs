@@ -1,0 +1,93 @@
+# Two Thumbs
+
+**A touch keyboard for GNOME tablets that keeps up with your thumbs.**
+
+*[Version française](README.fr.md)*
+
+![Dark and light styles in portrait](docs/portrait.png)
+
+Two Thumbs is a GNOME Shell extension. It does not replace the on-screen keyboard: it reworks the one
+built into GNOME, so it still opens on its own, on the lock screen too.
+
+> **Written with an AI.** The code was written by Claude (Anthropic), directed and tested by someone who
+> uses it every day on a tablet (Lenovo Legion Tab, Arch Linux ARM). If you would rather not run
+> AI-written code, now you know. It is shared as is: bug reports are welcome, but there is no promise of
+> support.
+
+## What it does
+
+- **No lost letters.** GNOME treats each key as a separate button: a tap between two keys, a finger that
+  slips or a second thumb landing too early can lose a letter. Here the keyboard follows every finger
+  and picks the nearest key.
+- **Full width**, in portrait and in landscape, with an adjustable height.
+- **Word suggestions** in French and English, together or one at a time. Tap a word to use it: nothing is
+  corrected behind your back. Missing accents and common typos are handled (`etre` → `être`,
+  `recieve` → `receive`).
+- **Move the cursor**: long press on the space bar, then slide.
+- **Accents**: long press, slide, release.
+- **Letter popups** above your finger, never while typing a password.
+- **Vibration** on each key, with adjustable strength, if the tablet has a motor Linux can use.
+- **Windows that move when they should**: fixes several cases where Firefox stayed hidden behind the
+  keyboard, or went up for no reason.
+
+In landscape, GNOME 51 alone, then with Two Thumbs:
+
+![Landscape, before and after](docs/landscape-before-after.png)
+
+## Requirements
+
+- GNOME Shell **51**, or **50** with some features missing: finger tracking, sliding to accents and
+  moving the cursor need 51.
+- `python3`, for the suggestions and the vibration. No Python package to install.
+
+## Install
+
+```sh
+git clone https://github.com/Bootsan/two-thumbs.git
+bash two-thumbs/install.sh
+```
+
+Then log out and back in. If a vibration motor is found, the installer asks for your password once, to add
+a udev rule that lets the logged-in user reach it.
+
+Settings are in the **Extensions** app. To update, run `git pull` then `install.sh` again. To remove
+everything, learned words included:
+
+```sh
+bash two-thumbs/install.sh uninstall
+```
+
+Turn off other extensions that change the on-screen keyboard. [TouchUp](https://extensions.gnome.org/extension/8102/touchup/)
+works alongside: if its letter popups are on, they are used instead of these.
+
+## Privacy
+
+Nothing leaves the device, and the extension makes no network connection. Words that are not in the
+dictionary are remembered after being typed twice, in `~/.local/share/two-thumbs`. This never happens in
+password fields, terminals or private windows (recognized by their title, in English and French). You can
+turn it off or erase the words in the settings.
+
+## Known limits
+
+- Suggestions exist only in French and English. On a system in another language the bar stays hidden
+  unless you choose a language in the settings.
+- The next-word suggestions come from books, so they can sound a little literary.
+- It changes private parts of GNOME Shell, so a new GNOME version can break it.
+- Tried on one real tablet, and in virtual GNOME 50 and 51 sessions with simulated touch.
+
+## How it works
+
+| File | Role |
+| --- | --- |
+| `extension/extension.js` | size, look, finger tracking, window position |
+| `extension/words.js`, `words.py` | suggestion bar, and the engine in its own process so typing never waits |
+| `extension/vibration.js`, `vibration.py` | vibration through the kernel's force feedback interface |
+| `tools/build_words.py` | rebuilds the word database |
+| `tests/measure_words.py` | measures the suggestions: taps saved, accents and typos fixed |
+
+## License
+
+The code is under [GPL-2.0-or-later](LICENSE), like GNOME Shell. The word database `extension/words.db` is
+under CC BY-SA 4.0: see [DATA-LICENSE.md](DATA-LICENSE.md) for its sources.
+
+This project is not affiliated with GNOME.
