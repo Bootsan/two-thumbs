@@ -2,6 +2,7 @@
   "uuid": "two-thumbs@tablet",
   "name": "Two Thumbs",
   "description": "Makes GNOME's touch keyboard full width, and fast enough to type with two thumbs: no lost letters, letter popups, French and English word suggestions, cursor control from the space bar, vibration.",
+  "version-name": "1.0",
   "shell-version": ["50", "51"],
   "session-modes": ["user", "unlock-dialog"],
   "settings-schema": "org.gnome.shell.extensions.two-thumbs",
