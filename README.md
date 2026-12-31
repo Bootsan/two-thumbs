@@ -23,12 +23,21 @@ built into GNOME, so it still opens on its own, on the lock screen too.
 - **Word suggestions** in French and English, together or one at a time. Tap a word to use it: nothing is
   corrected behind your back. Missing accents and common typos are handled (`etre` → `être`,
   `recieve` → `receive`). Tap a word already written to see what could replace it.
-- **Move the cursor**: long press on the space bar, then slide.
-- **Accents**: long press, slide, release.
 - **Letter popups** above your finger, never while typing a password.
 - **Vibration** on each key, with adjustable strength, if the tablet has a motor Linux can use.
 - **Windows that move when they should**: fixes several cases where Firefox stayed hidden behind the
   keyboard, or went up for no reason.
+
+### Long presses
+
+Hold a key for a little under half a second:
+
+| Hold | What happens |
+|---|---|
+| **Space bar** | Slide without lifting your finger to move the text cursor: left and right by letter, up and down by line. |
+| **A letter** | Its accents open (`e` → `é`, `è`, `ê`…). Slide to the one you want and release. Release without sliding and the menu stays open, so you can tap one. |
+| **Backspace** | Erases continuously, letter by letter and then word by word. |
+| **Shift** | Caps lock. |
 
 In landscape, GNOME 51 alone, then with Two Thumbs:
 

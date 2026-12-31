@@ -22,13 +22,22 @@ celui de GNOME, qui s'ouvre donc toujours tout seul, y compris sur l'écran de v
 - **Pleine largeur**, en portrait et en paysage, avec une hauteur réglable.
 - **Mots proposés** en français et en anglais, ensemble ou séparément. On touche un mot pour le prendre :
   rien n'est corrigé dans ton dos. Les accents oubliés et les fautes de frappe courantes sont compris
-  (`etre` → `être`, `daccord` → `d'accord`). Touchez un mot déjà écrit pour voir par quoi le remplacer.
-- **Déplacer le curseur** : appui long sur Espace, puis glisser.
-- **Accents** : appui long, glisser, relâcher.
+  (`etre` → `être`, `daccord` → `d'accord`). Touche un mot déjà écrit pour voir par quoi le remplacer.
 - **Bulle des lettres** au-dessus du doigt, jamais pendant la saisie d'un mot de passe.
 - **Vibration** à chaque touche, de force réglable, si Linux sait utiliser le moteur de la tablette.
 - **Fenêtres qui remontent quand il faut** : corrige plusieurs cas où Firefox restait caché derrière le
   clavier, ou remontait pour rien.
+
+### Les appuis longs
+
+Garde le doigt sur une touche un peu moins d'une demi-seconde :
+
+| Touche | Ce qui se passe |
+|---|---|
+| **Espace** | Glisse sans lever le doigt pour déplacer le curseur dans le texte : lettre par lettre à gauche et à droite, ligne par ligne en haut et en bas. |
+| **Une lettre** | Ses accents s'ouvrent (`e` → `é`, `è`, `ê`…). Glisse jusqu'à celui que tu veux et relâche. Si tu relâches sans glisser, le menu reste ouvert et tu peux toucher un accent. |
+| **Effacer** | Efface en continu, lettre par lettre puis mot par mot. |
+| **Majuscule** | Verrouille les majuscules. |
 
 En paysage, GNOME 51 seul, puis avec Two Thumbs :
 
