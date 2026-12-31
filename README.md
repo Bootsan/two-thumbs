@@ -52,15 +52,18 @@ In landscape, GNOME 51 alone, then with Two Thumbs:
 ## Install
 
 ```sh
-git clone https://github.com/Bootsan/two-thumbs.git
+curl -fL https://github.com/Bootsan/two-thumbs/releases/latest/download/two-thumbs.tar.gz | tar xz
 bash two-thumbs/install.sh
 ```
+
+Or download `two-thumbs.tar.gz` from the [latest release](https://github.com/Bootsan/two-thumbs/releases/latest),
+which also lists what changed.
 
 Then log out and back in. If a vibration motor is found, the installer asks for your password once, to add
 a udev rule that lets the logged-in user reach it.
 
-Settings are in the **Extensions** app. To update, run `git pull` then `install.sh` again. To remove
-everything, learned words included:
+Settings are in the **Extensions** app. To update, run the same two commands again: your
+settings and learned words are kept. To remove everything, learned words included:
 
 ```sh
 bash two-thumbs/install.sh uninstall

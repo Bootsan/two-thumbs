@@ -52,15 +52,18 @@ En paysage, GNOME 51 seul, puis avec Two Thumbs :
 ## Installer
 
 ```sh
-git clone https://github.com/Bootsan/two-thumbs.git
+curl -fL https://github.com/Bootsan/two-thumbs/releases/latest/download/two-thumbs.tar.gz | tar xz
 bash two-thumbs/install.sh
 ```
+
+Ou télécharge `two-thumbs.tar.gz` depuis la [dernière version](https://github.com/Bootsan/two-thumbs/releases/latest),
+où les changements sont indiqués.
 
 Ferme ensuite ta session et rouvre-la. Si un moteur de vibration est trouvé, l'installateur demande ton
 mot de passe une fois, pour ajouter une règle udev qui en ouvre l'accès à la personne connectée.
 
-Les réglages sont dans l'application **Extensions**. Pour mettre à jour : `git pull`, puis `install.sh` à
-nouveau. Pour tout retirer, mots retenus compris :
+Les réglages sont dans l'application **Extensions**. Pour mettre à jour, relance les deux
+mêmes commandes : tes réglages et les mots retenus sont gardés. Pour tout retirer, mots retenus compris :
 
 ```sh
 bash two-thumbs/install.sh uninstall
