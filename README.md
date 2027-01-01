@@ -22,17 +22,24 @@ built into GNOME, so it still opens on its own, on the lock screen too.
 - **Full width**, in portrait and in landscape, with an adjustable height.
 - **Split in two in landscape**, if you turn it on in the settings: one half under each thumb, with the
   middle letters on both sides and an adjustable width.
+- **Copy and paste keys**: select all, cut, copy and paste without a long press in the app
+  ([see below](#copy-and-paste)).
 - **Word suggestions** in French and English, together or one at a time. Tap a word to use it: nothing is
   corrected behind your back. Missing accents and common typos are handled (`etre` → `être`,
   `recieve` → `receive`). Tap a word already written to see what could replace it.
-- **Select all, cut, copy and paste** from a button at the left of the suggestions. While these keys are
-  shown, sliding on the space bar selects text.
 - **Help for apps that never open the keyboard**: add them in the settings, and tapping one of their text
   fields opens it.
 - **Letter popups** above your finger, never while typing a password.
 - **Vibration** on each key, with adjustable strength, if the tablet has a motor Linux can use.
 - **Windows that move when they should**: fixes several cases where Firefox stayed hidden behind the
   keyboard, or went up for no reason.
+
+### Copy and paste
+
+Tap the button at the left of the suggestions: **All**, **Cut**, **Copy** and **Paste** take their place.
+To select part of the text, hold the space bar and slide. Tap the button again to get the words back.
+
+![Copy and paste keys](docs/copy-paste.png)
 
 ### Long presses
 

@@ -22,17 +22,25 @@ celui de GNOME, qui s'ouvre donc toujours tout seul, y compris sur l'écran de v
 - **Pleine largeur**, en portrait et en paysage, avec une hauteur réglable.
 - **Coupé en deux en paysage**, si tu l'actives dans les réglages : une moitié sous chaque pouce, les
   lettres du milieu des deux côtés, et une largeur réglable.
+- **Touches copier et coller** : tout sélectionner, couper, copier et coller sans appui long dans l'appli
+  ([voir plus bas](#copier-et-coller)).
 - **Mots proposés** en français et en anglais, ensemble ou séparément. On touche un mot pour le prendre :
   rien n'est corrigé dans ton dos. Les accents oubliés et les fautes de frappe courantes sont compris
   (`etre` → `être`, `daccord` → `d'accord`). Touche un mot déjà écrit pour voir par quoi le remplacer.
-- **Tout sélectionner, couper, copier et coller** avec un bouton à gauche des mots proposés. Tant que ces
-  touches sont affichées, glisser sur Espace sélectionne du texte.
 - **Un coup de main aux applis qui n'ouvrent jamais le clavier** : ajoute-les dans les réglages, et
   toucher un de leurs champs de texte l'ouvrira.
 - **Bulle des lettres** au-dessus du doigt, jamais pendant la saisie d'un mot de passe.
 - **Vibration** à chaque touche, de force réglable, si Linux sait utiliser le moteur de la tablette.
 - **Fenêtres qui remontent quand il faut** : corrige plusieurs cas où Firefox restait caché derrière le
   clavier, ou remontait pour rien.
+
+### Copier et coller
+
+Touche le bouton à gauche des mots proposés : **Tout**, **Couper**, **Copier** et **Coller** prennent leur
+place. Pour sélectionner une partie du texte, garde le doigt sur Espace et glisse. Touche encore le bouton
+pour retrouver les mots.
+
+![Touches copier et coller](docs/copy-paste.png)
 
 ### Les appuis longs
 
