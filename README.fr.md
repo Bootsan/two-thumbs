@@ -27,8 +27,8 @@ celui de GNOME, qui s'ouvre donc toujours tout seul, y compris sur l'écran de v
 - **Mots proposés** en français et en anglais, ensemble ou séparément. On touche un mot pour le prendre :
   rien n'est corrigé dans ton dos. Les accents oubliés et les fautes de frappe courantes sont compris
   (`etre` → `être`, `daccord` → `d'accord`). Touche un mot déjà écrit pour voir par quoi le remplacer.
-- **Un coup de main aux applis qui n'ouvrent jamais le clavier** : ajoute-les dans les réglages, et
-  toucher un de leurs champs de texte l'ouvrira.
+- **Un coup de main aux applis où le clavier reste fermé** : choisis-les dans les réglages
+  ([voir plus bas](#les-applis-où-le-clavier-reste-fermé)).
 - **Bulle des lettres** au-dessus du doigt, jamais pendant la saisie d'un mot de passe.
 - **Vibration** à chaque touche, de force réglable, si Linux sait utiliser le moteur de la tablette.
 - **Fenêtres qui remontent quand il faut** : corrige plusieurs cas où Firefox restait caché derrière le
@@ -41,6 +41,25 @@ place. Pour sélectionner une partie du texte, garde le doigt sur Espace et glis
 pour retrouver les mots.
 
 ![Touches copier et coller](docs/copy-paste.png)
+
+### Les applis où le clavier reste fermé
+
+GNOME n'ouvre son clavier que si l'appli le demande. Certaines ne le font jamais : on touche leur champ de
+texte, le curseur clignote, et rien ne vient. C'est souvent le cas des gestionnaires de mots de passe et des
+terminaux faits avec Qt ou Electron.
+
+Ajoute une telle appli à **Applis aidées** dans les réglages. Ensuite, quand tu touches un de ses champs de
+texte au doigt ou au stylet, Two Thumbs ouvre lui-même le clavier. Il vérifie d'abord auprès de GNOME qu'un
+champ de texte est actif, et que tu as touché près du curseur : un bouton ne fait donc pas surgir le clavier.
+Rien ne change dans les applis qui ne sont pas dans la liste.
+
+Il ne peut rien pour une appli qui ne signale pas ses champs de texte à GNOME, par exemple une appli qui passe
+par XWayland. Une appli Electron doit parfois être lancée avec
+`--ozone-platform=wayland --enable-wayland-ime --wayland-text-input-version=3`.
+
+L'idée vient de [TechNick Native OSK Fix](https://github.com/nicksimoneau/technick-native-osk-fix), qui ouvre le
+clavier dans toutes les applis et corrige aussi des problèmes de fenêtre de Chromium et de ChatGPT. Utilise
+l'un ou l'autre, pas les deux.
 
 ### Les appuis longs
 
@@ -80,7 +99,7 @@ où les changements sont indiqués.
 Ferme ensuite ta session et rouvre-la. Si un moteur de vibration est trouvé, l'installateur demande ton
 mot de passe une fois, pour ajouter une règle udev qui en ouvre l'accès à la personne connectée.
 
-Les réglages sont dans l'application **Extensions**. Pour mettre à jour, relance les deux
+Pour mettre à jour, relance les deux
 mêmes commandes : tes réglages et les mots retenus sont gardés. Pour tout retirer, mots retenus compris :
 
 ```sh
@@ -89,6 +108,20 @@ bash two-thumbs/install.sh uninstall
 
 Coupe les autres extensions qui modifient le clavier à l'écran. [TouchUp](https://extensions.gnome.org/extension/8102/touchup/)
 peut rester : si sa bulle des lettres est active, c'est elle qui sert.
+
+## Réglages
+
+![Réglages](docs/settings.png)
+
+Ouvre-les depuis l'application **Extensions** ou depuis **Extension Manager**. Aucune n'est obligatoire : si tu
+n'as ni l'une ni l'autre, cette commande ouvre la même fenêtre.
+
+```sh
+gnome-extensions prefs two-thumbs@tablet
+```
+
+Les deux sont sur Flathub : [Extensions](https://flathub.org/apps/org.gnome.Extensions),
+[Extension Manager](https://flathub.org/apps/com.mattjakeman.ExtensionManager).
 
 ## Vie privée
 

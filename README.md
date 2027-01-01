@@ -27,8 +27,8 @@ built into GNOME, so it still opens on its own, on the lock screen too.
 - **Word suggestions** in French and English, together or one at a time. Tap a word to use it: nothing is
   corrected behind your back. Missing accents and common typos are handled (`etre` → `être`,
   `recieve` → `receive`). Tap a word already written to see what could replace it.
-- **Help for apps that never open the keyboard**: add them in the settings, and tapping one of their text
-  fields opens it.
+- **Help for apps where the keyboard stays closed**: choose them in the settings
+  ([see below](#apps-where-the-keyboard-stays-closed)).
 - **Letter popups** above your finger, never while typing a password.
 - **Vibration** on each key, with adjustable strength, if the tablet has a motor Linux can use.
 - **Windows that move when they should**: fixes several cases where Firefox stayed hidden behind the
@@ -40,6 +40,25 @@ Tap the button at the left of the suggestions: **All**, **Cut**, **Copy** and **
 To select part of the text, hold the space bar and slide. Tap the button again to get the words back.
 
 ![Copy and paste keys](docs/copy-paste.png)
+
+### Apps where the keyboard stays closed
+
+GNOME only opens its keyboard when an app asks for it. Some apps never do: you tap their text field, the
+cursor blinks, and nothing comes up. Password managers and terminals built with Qt or Electron often behave
+this way.
+
+Add such an app to **Apps that need help** in the settings. From then on, when you tap one of its text
+fields with a finger or a pen, Two Thumbs opens the keyboard itself. It first checks with GNOME that a text
+field is active, and that you tapped near the text cursor, so a button does not bring the keyboard up.
+Nothing changes in the apps that are not in the list.
+
+It cannot help an app that does not tell GNOME about its text fields, such as an app running through
+XWayland. An Electron app may need to be started with
+`--ozone-platform=wayland --enable-wayland-ime --wayland-text-input-version=3`.
+
+The idea comes from [TechNick Native OSK Fix](https://github.com/nicksimoneau/technick-native-osk-fix), which
+opens the keyboard in every app and also fixes Chromium and ChatGPT window problems. Use one or the other,
+not both.
 
 ### Long presses
 
@@ -79,7 +98,7 @@ which also lists what changed.
 Then log out and back in. If a vibration motor is found, the installer asks for your password once, to add
 a udev rule that lets the logged-in user reach it.
 
-Settings are in the **Extensions** app. To update, run the same two commands again: your
+To update, run the same two commands again: your
 settings and learned words are kept. To remove everything, learned words included:
 
 ```sh
@@ -88,6 +107,20 @@ bash two-thumbs/install.sh uninstall
 
 Turn off other extensions that change the on-screen keyboard. [TouchUp](https://extensions.gnome.org/extension/8102/touchup/)
 works alongside: if its letter popups are on, they are used instead of these.
+
+## Settings
+
+![Settings](docs/settings.png)
+
+Open them from the **Extensions** app or from **Extension Manager**. Neither is required: if you have none, this
+command opens the same window.
+
+```sh
+gnome-extensions prefs two-thumbs@tablet
+```
+
+Both apps are on Flathub: [Extensions](https://flathub.org/apps/org.gnome.Extensions),
+[Extension Manager](https://flathub.org/apps/com.mattjakeman.ExtensionManager).
 
 ## Privacy
 
