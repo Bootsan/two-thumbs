@@ -10,8 +10,11 @@ import * as Config from 'resource:///org/gnome/shell/misc/config.js';
 import * as Keyboard from 'resource:///org/gnome/shell/ui/keyboard.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as InputSourceManager from 'resource:///org/gnome/shell/ui/status/keyboard.js';
-import {Extension, InjectionManager} from 'resource:///org/gnome/shell/extensions/extension.js';
+import {Extension, InjectionManager, gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 
+import {EditKeys} from './edit.js';
+import {TapToOpen} from './open.js';
+import {splitPages} from './split.js';
 import {Words} from './words.js';
 import {Vibrator} from './vibration.js';
 
@@ -52,8 +55,42 @@ const LONG_PRESS_DELAY = 400;
 const SHORT_PRESS_TIME = 120;
 const KEY_MARGIN = 6;
 const ERASE_REPEAT = 60;
+const ERASE_LETTERS = 25;
+const ERASE_WORD_REPEAT = 200;
 // Time left for a key such as Enter to reach the application before the text that follows.
 const DELAY_AFTER_KEY = 30;
+// Cells of GNOME's grid for a key of width 1.
+const KEY_SIZE = 2;
+// Padding of the bar above the keys, as in stylesheet.css.
+const BAR_PADDING = 4;
+
+// Moves the buttons of a box to both ends, the first ones on the left. Without halves, they share
+// the full width again.
+function arrangeHalves(box, leftCount, halves) {
+    const buttons = box.get_children().filter(child => child !== box._ttGap);
+    if (!halves) {
+        box._ttGap?.destroy();
+        box._ttGap = null;
+        box.layout_manager.homogeneous = true;
+        for (const button of buttons) {
+            button.x_expand = true;
+            button.set_width(-1);
+        }
+        return;
+    }
+    if (!box._ttGap) {
+        box._ttGap = new St.Widget({x_expand: true});
+        box.insert_child_at_index(box._ttGap, leftCount);
+    }
+    box.layout_manager.homogeneous = false;
+    buttons.forEach((button, i) => {
+        const left = i < leftCount;
+        const count = left ? leftCount : buttons.length - leftCount;
+        const margins = button.margin_left + button.margin_right;
+        button.x_expand = false;
+        button.set_width(Math.max(20, Math.floor((left ? halves.left : halves.right) / count - margins)));
+    });
+}
 
 // The letter popup: a large box above the key, joined to it by a neck.
 const KeyPopup = GObject.registerClass(
@@ -171,11 +208,15 @@ export default class TwoThumbsExtension extends Extension {
                 this._updateWords();
                 this._rebuildKeyboard();
             },
+            'changed::edit-keys', () => this._rebuildKeyboard(),
+            'changed::split', () => this._updateSplit(Main.keyboard._keyboard),
+            'changed::split-width', () => this._updateSplit(Main.keyboard._keyboard),
             'changed::height-portrait', () => Main.keyboard._keyboard?._relayout(),
             'changed::height-landscape', () => Main.keyboard._keyboard?._relayout(),
             this);
         St.Settings.get().connectObject('notify::color-scheme', () => this._updateTheme(), this);
 
+        this._tapToOpen = new TapToOpen(this._settings);
         this._tap = null;
         global.stage.connectObject('captured-event', (_scene, event) => {
             if (event.type() === Clutter.EventType.TOUCH_BEGIN)
@@ -191,6 +232,8 @@ export default class TwoThumbsExtension extends Extension {
         this._settings.disconnectObject(this);
         St.Settings.get().disconnectObject(this);
         global.stage.disconnectObject(this);
+        this._tapToOpen.destroy();
+        this._tapToOpen = null;
         this._tap = null;
 
         this._injections.clear();
@@ -306,7 +349,12 @@ export default class TwoThumbsExtension extends Extension {
         });
 
         this._injections.overrideMethod(proto, '_updateLayout', original => function (...args) {
+            const [, purpose] = args;
+            this._ttWantedSplit = extension._splitShare(purpose);
+            const heldRows = this._ttHeldRows = this._ttWantedSplit ? new Map() : null;
             original.apply(this, args);
+            this._ttHeldRows = null;
+            extension._splitKeys(this, heldRows);
             extension._prepareKeys(this);
         });
 
@@ -314,10 +362,18 @@ export default class TwoThumbsExtension extends Extension {
         // gap on the right. Put it back as on the normal layout.
         this._injections.overrideMethod(proto, '_addRowKeys', original => function (keys, page, ...args) {
             const [emojis] = args;
+            // Split keyboard: where to cut depends on all the rows.
+            if (this._ttHeldRows) {
+                const rows = this._ttHeldRows.get(page) ?? [];
+                rows.push(keys.filter(t => t.action !== 'emoji' || emojis));
+                this._ttHeldRows.set(page, rows);
+                return;
+            }
             const actions = keys.filter(t => t.action !== 'emoji' || emojis).map(t => t.action);
             const already = page.get_n_children();
             const {purpose} = this._keyboardController;
-            if (purpose === Clutter.InputContentPurpose.EMAIL || purpose === Clutter.InputContentPurpose.URL) {
+            if (!this._ttWantedSplit &&
+                (purpose === Clutter.InputContentPurpose.EMAIL || purpose === Clutter.InputContentPurpose.URL)) {
                 const width = keys.reduce((total, t) => total + (t.width ?? 1) + (t.leftOffset ?? 0), 0);
                 const [columns] = page.getRatio();
                 if (columns - width === 0.5)
@@ -345,6 +401,63 @@ export default class TwoThumbsExtension extends Extension {
         });
     }
 
+    // Part of the screen for the right half, or 0 when the keyboard is in one piece: in portrait, and
+    // for the number pads.
+    _splitShare(purpose) {
+        const monitor = Main.layoutManager.keyboardMonitor;
+        const {DIGITS, NUMBER, PHONE} = Clutter.InputContentPurpose;
+        if (!monitor || monitor.height >= monitor.width || !this._settings.get_boolean('split') ||
+            [DIGITS, NUMBER, PHONE].includes(purpose))
+            return 0;
+        return this._settings.get_int('split-width') / 100;
+    }
+
+    _splitKeys(keyboard, heldRows) {
+        keyboard._ttSplit = null;
+        if (heldRows?.size) {
+            const {pages, left, right, gap} = splitPages([...heldRows.values()], keyboard._ttWantedSplit);
+            keyboard._ttSplit = {left, right};
+            [...heldRows.keys()].forEach((page, i) => {
+                page._nRows = page._currentCol = page._maxCols = 0;
+                for (const row of pages[i]) {
+                    page.appendRow();
+                    keyboard._addRowKeys(row, page, true);
+                }
+                // The grid gives no width to columns without a key.
+                page._gridLayout.attach(new St.Widget({reactive: false}),
+                    gap.start * KEY_SIZE, KEY_SIZE, gap.width * KEY_SIZE, KEY_SIZE);
+            });
+        }
+        this._arrangeBar(keyboard);
+    }
+
+    // After a rotation or a change of setting.
+    _updateSplit(keyboard) {
+        if (!keyboard?._layers || keyboard !== Main.keyboard._keyboard ||
+            keyboard._ttWantedSplit === this._splitShare(keyboard._keyboardController.purpose))
+            return;
+        this._forgetFingers(keyboard);
+        keyboard._updateKeys();
+    }
+
+    // Split keyboard: the words and the edit keys go above the two halves, within reach of the thumbs.
+    _arrangeBar(keyboard) {
+        const monitor = Main.layoutManager.keyboardMonitor;
+        const split = keyboard._ttSplit;
+        let halves = null;
+        if (split && monitor) {
+            const start = keyboard._ttEdit?.toggleWidth ?? 0;
+            halves = {
+                left: Math.round(monitor.width * split.left) - start - BAR_PADDING,
+                right: Math.round(monitor.width * split.right) - BAR_PADDING,
+            };
+        }
+        if (this._words?.box && this._words.isOn(keyboard))
+            arrangeHalves(this._words.box, 1, halves);
+        if (keyboard._ttEdit)
+            arrangeHalves(keyboard._ttEdit.box, 2, halves);
+    }
+
     _resize(keyboard) {
         const monitor = Main.layoutManager.keyboardMonitor;
         if (!monitor)
@@ -367,6 +480,8 @@ export default class TwoThumbsExtension extends Extension {
         const height = Math.min(keysHeight + bar + margin, Math.round(monitor.height * 0.55));
         keyboard.width = monitor.width;
         keyboard.height = height;
+        // Not from here: GNOME may be in the middle of changing the keys.
+        this._later(0, () => this._updateSplit(keyboard));
     }
 
     // GNOME raises the window from the cursor position, but forgets to:
@@ -536,8 +651,13 @@ export default class TwoThumbsExtension extends Extension {
         const bar = keyboard._suggestions;
         bar.x_align = Clutter.ActorAlign.FILL;
         bar.add_style_class_name('two-thumbs-empty');
-        if (this._words) {
-            this._prepareWords(keyboard);
+        if (this._words)
+            this._words.attach(keyboard, word => this._typeWord(keyboard, word));
+        if (this._settings.get_boolean('edit-keys'))
+            this._prepareEditKeys(keyboard);
+        if (this._words || keyboard._ttEdit) {
+            this._prepareBar(keyboard);
+            this._arrangeBar(keyboard);
             return;
         }
         bar.connect('child-added', (_bar, child) => {
@@ -550,12 +670,31 @@ export default class TwoThumbsExtension extends Extension {
         });
     }
 
-    // With our words the bar is there from the start, except in fields that have no use for it. It
-    // stays, empty, on the pages of digits and signs, so that the window does not move.
-    _prepareWords(keyboard) {
-        this._words.attach(keyboard, word => this._typeWord(keyboard, word));
-        const updateBar = () => {
-            const visible = this._words?.allowed ?? false;
+    _prepareEditKeys(keyboard) {
+        const bar = keyboard._suggestions;
+        keyboard._ttEdit = new EditKeys(keyboard, {
+            labels: {edit: _('Cut, copy and paste'), all: _('All'), cut: _('Cut'), copy: _('Copy'), paste: _('Paste')},
+            words: () => this._words,
+            run: action => keyboard._ttSend(action),
+            onUsed: () => {
+                this._vibrator.vibrate();
+                this._words?.move();
+            },
+            onChanged: () => keyboard._ttUpdateBar?.(),
+        });
+        // Without our words, GNOME's own suggestions come and go in the same bar.
+        bar.setVisible = () => {};
+        bar.clear = () => bar.get_children()
+            .filter(child => !keyboard._ttEdit.own.includes(child))
+            .forEach(child => child.destroy());
+    }
+
+    // The bar is there from the start, except in fields that have no use for it. It stays on the pages
+    // of digits and signs, so that the window does not move.
+    _prepareBar(keyboard) {
+        const updateBar = keyboard._ttUpdateBar = () => {
+            const visible = (this._words?.allowed ?? false) ||
+                (!!keyboard._ttEdit && !Main.sessionMode.isLocked);
             if (visible === keyboard._ttSuggestions)
                 return;
             keyboard._ttSuggestions = visible;
@@ -565,11 +704,12 @@ export default class TwoThumbsExtension extends Extension {
                 keyboard._suggestions.add_style_class_name('two-thumbs-empty');
             keyboard._relayout();
         };
+        const update = () => keyboard._ttEdit ? keyboard._ttEdit.update() : updateBar();
         for (const signal of ['purpose-changed', 'content-hints-changed'])
-            keyboard._keyboardController.connect(signal, updateBar);
+            keyboard._keyboardController.connect(signal, () => update());
         this._later(0, () => {
             if (Main.keyboard._keyboard === keyboard)
-                updateBar();
+                update();
         });
     }
 
@@ -608,6 +748,8 @@ export default class TwoThumbsExtension extends Extension {
     // The popup follows the pressed state of the key.
     _followKey(keyboard, key) {
         const button = key.keyButton;
+        if (!FOLLOW_FINGERS && key._keyval)
+            key.connect('keyval', () => this._noteKey(key));
         if (!button?.label || key._hasAction || key._keyval || button.label.trim() === '')
             return;
 
@@ -686,8 +828,17 @@ export default class TwoThumbsExtension extends Extension {
                 queue.push({action: () => send.call(controller, text, modifiers).then(done, fail)});
             advance();
         });
+        // Also used by GNOME itself when the fingers are not followed here.
+        controller.toggleDelete = enabled => {
+            this._stopErasing(keyboard);
+            if (enabled) {
+                this._erase(keyboard);
+                keyboard._ttErasing = setTimeout(() => this._startErasing(keyboard), LONG_PRESS_DELAY);
+            }
+        };
         keyboard.connect('destroy', () => {
             closed = true;
+            this._stopErasing(keyboard);
             if (waiting)
                 GLib.source_remove(waiting);
         });
@@ -705,7 +856,10 @@ export default class TwoThumbsExtension extends Extension {
                 this._vibrator?.prepare();
                 this._words?.prepare();
                 this._words?.forgetText();
+                keyboard._ttEdit?.update();
             } else {
+                if (keyboard._ttEdit?.open)
+                    keyboard._ttEdit.setOpen(false);
                 this._forgetFingers(keyboard);
             }
         });
@@ -753,16 +907,20 @@ export default class TwoThumbsExtension extends Extension {
     }
 
     // The key under the finger, or the nearest one if it falls in a gap.
-    _nearestKey(page, x, y) {
+    _nearestKey(page, x, y, split) {
         let nearest = null, distance = Infinity;
         for (const key of page.get_children()) {
+            if (!key.keyButton)
+                continue;
             const [tx, ty] = key.get_transformed_position();
             const [width, height] = key.get_transformed_size();
             const dx = Math.max(tx - x, 0, x - tx - width);
             const dy = Math.max(ty - y, 0, y - ty - height);
             // The row counts first: left of the "a" we want an "a", not a "q".
             const gap = dx + dy * 4;
-            if (gap < distance && dx <= width * 0.75)
+            // Between the two halves of the split keyboard, a finger touches nothing.
+            const reach = (split ? Math.min(width, height) : width) * 0.75;
+            if (gap < distance && dx <= reach)
                 [nearest, distance] = [key, gap];
         }
         return nearest;
@@ -778,7 +936,7 @@ export default class TwoThumbsExtension extends Extension {
         const word = y < top && this._nearestWord(x);
         if (!word && (y < top || y > top + height))
             return false;
-        const key = word ? null : this._nearestKey(page, x, y);
+        const key = word ? null : this._nearestKey(page, x, y, keyboard._ttSplit);
         if (!word && !key)
             return false;
 
@@ -794,6 +952,7 @@ export default class TwoThumbsExtension extends Extension {
         }
 
         if (word) {
+            word.held = word.word;
             keyboard._ttFingers.set(id, {mode: 'word', button: word});
             word.add_style_pseudo_class('active');
             this._vibrator.vibrate();
@@ -850,7 +1009,7 @@ export default class TwoThumbsExtension extends Extension {
             if (x > tx - KEY_MARGIN && x < tx + width + KEY_MARGIN &&
                 y > ty - KEY_MARGIN && y < ty + height + KEY_MARGIN)
                 return;
-            const key = this._nearestKey(finger.page, x, y);
+            const key = this._nearestKey(finger.page, x, y, keyboard._ttSplit);
             if (!key || key === finger.key || key._ttAction || key._keyval)
                 return;
             finger.key.keyButton.remove_style_pseudo_class('active');
@@ -898,11 +1057,19 @@ export default class TwoThumbsExtension extends Extension {
             key = page.get_child_at_index(finger.page.get_children().indexOf(key)) ?? key;
 
         if (key._keyval) {
-            this._words?.move();
+            this._noteKey(key);
             keyboard._ttSend(() => key.keyButton.emit('clicked', 1));
         } else {
             key.keyButton.emit('clicked', 1);
         }
+    }
+
+    // Enter and the arrows change the text in a way only the application knows.
+    _noteKey(key) {
+        if ([Clutter.KEY_Return, Clutter.KEY_KP_Enter].includes(Number(key._keyval)))
+            this._words?.enter();
+        else
+            this._words?.move();
     }
 
     _erase(keyboard, count = 1) {
@@ -924,7 +1091,8 @@ export default class TwoThumbsExtension extends Extension {
         const {key} = finger;
         const button = key.keyButton;
         if (key._ttAction === 'delete') {
-            this._eraseContinuously(keyboard, finger);
+            this._startErasing(keyboard);
+            finger.stop = () => this._stopErasing(keyboard);
         } else if (key._ttAction === 'levelSwitch') {
             // Caps lock.
             key.emit('long-press');
@@ -954,21 +1122,23 @@ export default class TwoThumbsExtension extends Extension {
         }
     }
 
-    // GNOME erases letter by letter, then word by word. It needs the text around the cursor, which
-    // some applications do not give.
-    _eraseContinuously(keyboard, finger) {
-        const controller = keyboard._keyboardController;
-        const [text] = Main.inputMethod.getSurroundingText();
-        if (text && Main.inputMethod.currentFocus) {
-            controller.toggleDelete(true);
-            finger.stop = () => {
-                controller.toggleDelete(false);
-                this._words?.move();
-            };
-        } else {
-            const repeat = setInterval(() => this._erase(keyboard), ERASE_REPEAT);
-            finger.stop = () => clearInterval(repeat);
-        }
+    // Letter by letter, then word by word. GNOME does it from the text the application reports, which
+    // may be late, and some applications do not report any.
+    _startErasing(keyboard) {
+        this._stopErasing(keyboard);
+        let times = 0;
+        const again = () => {
+            times++;
+            const byWord = times > ERASE_LETTERS;
+            this._erase(keyboard, byWord ? this._words?.lastWordLength : 1);
+            keyboard._ttErasing = setTimeout(again, byWord ? ERASE_WORD_REPEAT : ERASE_REPEAT);
+        };
+        keyboard._ttErasing = setTimeout(again, ERASE_REPEAT);
+    }
+
+    _stopErasing(keyboard) {
+        clearTimeout(keyboard._ttErasing);
+        keyboard._ttErasing = 0;
     }
 
     _moveCursor(keyboard, finger) {
@@ -976,10 +1146,15 @@ export default class TwoThumbsExtension extends Extension {
         const controller = keyboard._keyboardController;
         const send = (count, backward, forward) => {
             const direction = count < 0 ? backward : forward;
+            const selecting = keyboard._ttEdit?.selecting;
+            if (selecting)
+                controller.keyvalPress(Clutter.KEY_Shift_L);
             for (let i = 0; i < Math.abs(count); i++) {
                 controller.keyvalPress(direction);
                 controller.keyvalRelease(direction);
             }
+            if (selecting)
+                controller.keyvalRelease(Clutter.KEY_Shift_L);
         };
         const stepX = Math.trunc((x - start[0]) / CURSOR_STEP_X);
         const stepY = Math.trunc((y - start[1]) / CURSOR_STEP_Y);

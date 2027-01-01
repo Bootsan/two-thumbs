@@ -11,6 +11,23 @@
       <default>36</default>
       <summary>Height of the keys in landscape, in % of the screen</summary>
     </key>
+    <key name="split" type="b">
+      <default>false</default>
+      <summary>In landscape, one half of the keyboard under each thumb</summary>
+    </key>
+    <key name="split-width" type="i">
+      <range min="28" max="48"/>
+      <default>38</default>
+      <summary>Width of the right half, in % of the screen. The left one follows.</summary>
+    </key>
+    <key name="helped-apps" type="as">
+      <default>['enpass.desktop', 'termius-app.desktop']</default>
+      <summary>Applications where a tap on a text field opens the keyboard: name of the .desktop file, or "class:name" for a window without a launcher</summary>
+    </key>
+    <key name="windows-without-launcher" type="as">
+      <default>[]</default>
+      <summary>Last windows seen without a launcher (AppImage...), offered in the settings</summary>
+    </key>
     <key name="theme" type="s">
       <choices>
         <choice value="auto"/>
@@ -37,6 +54,10 @@
       <range min="5" max="60"/>
       <default>15</default>
       <summary>Length of the vibration, in milliseconds</summary>
+    </key>
+    <key name="edit-keys" type="b">
+      <default>true</default>
+      <summary>Cut, copy, paste and select all above the keys</summary>
     </key>
     <key name="words" type="b">
       <default>true</default>

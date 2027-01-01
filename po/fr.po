@@ -39,8 +39,26 @@ msgstr "Bulle des lettres"
 msgid "If TouchUp shows its own, those are kept instead."
 msgstr "Si TouchUp montre les siennes, ce sont elles qui restent."
 
-msgid "Suggested words"
-msgstr "Mots proposés"
+msgid "Bar above the keys"
+msgstr "Barre au-dessus des touches"
+
+msgid "Cut, copy and paste"
+msgstr "Couper, copier, coller"
+
+msgid "A button at the left of the bar. While it is on, sliding on the space bar selects."
+msgstr "Un bouton à gauche de la barre. Tant qu'il est allumé, glisser sur Espace sélectionne."
+
+msgid "All"
+msgstr "Tout"
+
+msgid "Cut"
+msgstr "Couper"
+
+msgid "Copy"
+msgstr "Copier"
+
+msgid "Paste"
+msgstr "Coller"
 
 msgid "Word bar"
 msgstr "Barre de mots"
@@ -110,3 +128,36 @@ msgstr "Aucun moteur de vibration trouvé."
 
 msgid "Motor found (%s), but access is not allowed. Run install.sh again."
 msgstr "Moteur trouvé (%s), mais sans autorisation. Relance install.sh."
+
+msgid "Split keyboard"
+msgstr "Clavier coupé en deux"
+
+msgid "Split in landscape"
+msgstr "Couper en deux en paysage"
+
+msgid "One half under each thumb. The middle letters are on both sides."
+msgstr "Une moitié sous chaque pouce. Les lettres du milieu sont des deux côtés."
+
+msgid "Width of each half (% of the screen)"
+msgstr "Largeur de chaque moitié (% de l'écran)"
+
+msgid "Apps that need help"
+msgstr "Applis aidées"
+
+msgid "In these apps, tapping a text field opens the keyboard. Only add those where it does not come by itself."
+msgstr "Dans ces applis, toucher un champ de texte ouvre le clavier. N'y mets que celles où il ne vient pas tout seul."
+
+msgid "Add an app"
+msgstr "Ajouter une appli"
+
+msgid "Remove"
+msgstr "Retirer"
+
+msgid "Window without a launcher"
+msgstr "Fenêtre sans lanceur"
+
+msgid "Search"
+msgstr "Rechercher"
+
+msgid "No app with this name"
+msgstr "Aucune appli de ce nom"

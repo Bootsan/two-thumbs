@@ -20,9 +20,15 @@ celui de GNOME, qui s'ouvre donc toujours tout seul, y compris sur l'écran de v
   touches, un doigt qui dérape ou un second pouce posé trop tôt peuvent faire perdre une lettre. Ici, le
   clavier suit chaque doigt et choisit la touche la plus proche.
 - **Pleine largeur**, en portrait et en paysage, avec une hauteur réglable.
+- **Coupé en deux en paysage**, si tu l'actives dans les réglages : une moitié sous chaque pouce, les
+  lettres du milieu des deux côtés, et une largeur réglable.
 - **Mots proposés** en français et en anglais, ensemble ou séparément. On touche un mot pour le prendre :
   rien n'est corrigé dans ton dos. Les accents oubliés et les fautes de frappe courantes sont compris
   (`etre` → `être`, `daccord` → `d'accord`). Touche un mot déjà écrit pour voir par quoi le remplacer.
+- **Tout sélectionner, couper, copier et coller** avec un bouton à gauche des mots proposés. Tant que ces
+  touches sont affichées, glisser sur Espace sélectionne du texte.
+- **Un coup de main aux applis qui n'ouvrent jamais le clavier** : ajoute-les dans les réglages, et
+  toucher un de leurs champs de texte l'ouvrira.
 - **Bulle des lettres** au-dessus du doigt, jamais pendant la saisie d'un mot de passe.
 - **Vibration** à chaque touche, de force réglable, si Linux sait utiliser le moteur de la tablette.
 - **Fenêtres qui remontent quand il faut** : corrige plusieurs cas où Firefox restait caché derrière le
@@ -38,6 +44,10 @@ Garde le doigt sur une touche un peu moins d'une demi-seconde :
 | **Une lettre** | Ses accents s'ouvrent (`e` → `é`, `è`, `ê`…). Glisse jusqu'à celui que tu veux et relâche. Si tu relâches sans glisser, le menu reste ouvert et tu peux toucher un accent. |
 | **Effacer** | Efface en continu, lettre par lettre puis mot par mot. |
 | **Majuscule** | Verrouille les majuscules. |
+
+Le clavier coupé en deux, en paysage :
+
+![Clavier coupé en deux](docs/split.png)
 
 En paysage, GNOME 51 seul, puis avec Two Thumbs :
 
@@ -93,5 +103,8 @@ s'efface dans les réglages.
 
 Le code est sous [GPL-2.0-or-later](LICENSE), comme GNOME Shell. La base de mots `extension/words.db` est
 sous CC BY-SA 4.0 : ses sources sont dans [DATA-LICENSE.md](DATA-LICENSE.md).
+
+`extension/open.js` s'inspire de [TechNick Native OSK Fix](https://github.com/nicksimoneau/technick-native-osk-fix),
+sous [licence MIT](extension/LICENSE-TechNick).
 
 Ce projet n'est pas affilié à GNOME.

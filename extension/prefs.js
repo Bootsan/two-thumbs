@@ -5,6 +5,111 @@ import GLib from 'gi://GLib';
 import Gtk from 'gi://Gtk';
 import {ExtensionPreferences, gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
+const CLASS_PREFIX = 'class:';
+const DEFAULT_ICON = 'application-x-executable';
+
+const simplify = text => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+
+// The list of applications where a tap on a text field opens the keyboard.
+class HelpedApps {
+    constructor(window, group, settings) {
+        this._settings = settings;
+        const add = new Adw.ButtonRow({title: _('Add an app'), start_icon_name: 'list-add-symbolic'});
+        add.connect('activated', () => this._choose(window));
+
+        let rows = [];
+        const show = () => {
+            for (const row of [...rows, add]) {
+                if (row.get_parent())
+                    group.remove(row);
+            }
+            const present = this._ids.map(id => this._describe(id)).filter(app => app);
+            rows = this._sort(present).map(app => {
+                const row = this._row(app);
+                const remove = new Gtk.Button({
+                    icon_name: 'user-trash-symbolic', tooltip_text: _('Remove'),
+                    valign: Gtk.Align.CENTER, css_classes: ['flat'],
+                });
+                remove.connect('clicked', () => this._save(this._ids.filter(id => id !== app.id)));
+                row.add_suffix(remove);
+                return row;
+            });
+            for (const row of [...rows, add])
+                group.add(row);
+        };
+        settings.connect('changed::helped-apps', show);
+        show();
+    }
+
+    get _ids() {
+        return this._settings.get_strv('helped-apps');
+    }
+
+    _save(ids) {
+        this._settings.set_strv('helped-apps', ids);
+    }
+
+    // null if the application is not installed: it stays in the list without being shown.
+    _describe(id) {
+        if (id.startsWith(CLASS_PREFIX))
+            return {id, name: id.slice(CLASS_PREFIX.length), detail: _('Window without a launcher'), icon: null};
+        this._apps ??= new Map(Gio.AppInfo.get_all().map(info => [info.get_id(), info]));
+        const info = this._apps.get(id);
+        return info ? {id, name: info.get_display_name(), detail: '', icon: info.get_icon()} : null;
+    }
+
+    _sort(apps) {
+        return apps.sort((a, b) => a.name.localeCompare(b.name));
+    }
+
+    _row(app) {
+        const row = new Adw.ActionRow({title: app.name, subtitle: app.detail, use_markup: false});
+        const image = app.icon ? Gtk.Image.new_from_gicon(app.icon) : Gtk.Image.new_from_icon_name(DEFAULT_ICON);
+        image.pixel_size = 32;
+        row.add_prefix(image);
+        return row;
+    }
+
+    _choose(window) {
+        this._apps = null; // an application may have been installed since
+        const ids = [
+            ...Gio.AppInfo.get_all().filter(info => info.should_show()).map(info => info.get_id()),
+            ...this._settings.get_strv('windows-without-launcher').map(name => CLASS_PREFIX + name),
+        ].filter(id => id && !this._ids.includes(id));
+        const apps = this._sort(ids.map(id => this._describe(id)).filter(app => app));
+
+        const search = new Gtk.SearchEntry({
+            placeholder_text: _('Search'), margin_start: 12, margin_end: 12, margin_bottom: 6,
+        });
+        const list = new Gtk.ListBox({
+            selection_mode: Gtk.SelectionMode.NONE, css_classes: ['boxed-list'], valign: Gtk.Align.START,
+            margin_start: 12, margin_end: 12, margin_top: 6, margin_bottom: 12,
+        });
+        list.set_placeholder(new Gtk.Label({label: _('No app with this name'), margin_top: 24, margin_bottom: 24}));
+        const view = new Adw.ToolbarView({content: new Gtk.ScrolledWindow({child: list, vexpand: true})});
+        view.add_top_bar(new Adw.HeaderBar());
+        view.add_top_bar(search);
+        const dialog = new Adw.Dialog({
+            title: _('Add an app'), child: view, content_width: 480, content_height: 640,
+        });
+
+        const names = new Map();
+        for (const app of apps) {
+            const row = this._row(app);
+            row.activatable = true;
+            row.connect('activated', () => {
+                this._save([...this._ids, app.id]);
+                dialog.close();
+            });
+            names.set(row, simplify(app.name));
+            list.append(row);
+        }
+        list.set_filter_func(row => names.get(row).includes(simplify(search.text)));
+        search.connect('search-changed', () => list.invalidate_filter());
+        dialog.present(window);
+    }
+}
+
 export default class TwoThumbsPreferences extends ExtensionPreferences {
     fillPreferencesWindow(window) {
         const settings = this.getSettings();
@@ -14,6 +119,8 @@ export default class TwoThumbsPreferences extends ExtensionPreferences {
         this._addLook(page, settings);
         this._addWords(page, settings);
         this._addVibration(page, settings);
+        new HelpedApps(window, this._group(page, _('Apps that need help'),
+            _('In these apps, tapping a text field opens the keyboard. Only add those where it does not come by itself.')), settings);
     }
 
     _group(page, title, description = null) {
@@ -55,6 +162,13 @@ export default class TwoThumbsPreferences extends ExtensionPreferences {
         height.add(this._number(settings, 'height-portrait', _('Portrait')));
         height.add(this._number(settings, 'height-landscape', _('Landscape')));
 
+        const split = this._group(page, _('Split keyboard'));
+        split.add(this._switch(settings, 'split', _('Split in landscape'),
+            _('One half under each thumb. The middle letters are on both sides.')));
+        const width = this._number(settings, 'split-width', _('Width of each half (% of the screen)'));
+        settings.bind('split', width, 'sensitive', Gio.SettingsBindFlags.GET);
+        split.add(width);
+
         const look = this._group(page, _('Look'));
         look.add(this._choice(settings, 'theme', _('Colours'),
             {auto: _('Same as GNOME'), light: _('Light'), dark: _('Dark')}));
@@ -63,7 +177,9 @@ export default class TwoThumbsPreferences extends ExtensionPreferences {
     }
 
     _addWords(page, settings) {
-        const group = this._group(page, _('Suggested words'));
+        const group = this._group(page, _('Bar above the keys'));
+        group.add(this._switch(settings, 'edit-keys', _('Cut, copy and paste'),
+            _('A button at the left of the bar. While it is on, sliding on the space bar selects.')));
         group.add(this._switch(settings, 'words', _('Word bar'), _('Three words above the keys.')));
         const languages = this._choice(settings, 'word-languages', _('Languages'), {
             'auto': _('Same as the system'),

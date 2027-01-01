@@ -52,6 +52,21 @@
   font-size: 18px;
 }
 
+/* Cut, copy and paste. */
+.two-thumbs #keyboard .word-suggestions StButton.two-thumbs-edit-toggle {
+  min-width: 36px;
+  background-color: transparent;
+  box-shadow: none;
+  border: none;
+}
+.two-thumbs #keyboard .word-suggestions .two-thumbs-edit-toggle StIcon {
+  icon-size: 20px;
+}
+.two-thumbs #keyboard .word-suggestions StButton.two-thumbs-edit-toggle:checked {
+  color: #ffffff;
+  background-color: #0a84ff;
+}
+
 /* ---------- Accent menu (long press) ---------- */
 .two-thumbs .keyboard-subkeys-boxpointer {
   -arrow-border-radius: 14px;

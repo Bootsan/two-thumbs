@@ -20,9 +20,15 @@ built into GNOME, so it still opens on its own, on the lock screen too.
   slips or a second thumb landing too early can lose a letter. Here the keyboard follows every finger
   and picks the nearest key.
 - **Full width**, in portrait and in landscape, with an adjustable height.
+- **Split in two in landscape**, if you turn it on in the settings: one half under each thumb, with the
+  middle letters on both sides and an adjustable width.
 - **Word suggestions** in French and English, together or one at a time. Tap a word to use it: nothing is
   corrected behind your back. Missing accents and common typos are handled (`etre` → `être`,
   `recieve` → `receive`). Tap a word already written to see what could replace it.
+- **Select all, cut, copy and paste** from a button at the left of the suggestions. While these keys are
+  shown, sliding on the space bar selects text.
+- **Help for apps that never open the keyboard**: add them in the settings, and tapping one of their text
+  fields opens it.
 - **Letter popups** above your finger, never while typing a password.
 - **Vibration** on each key, with adjustable strength, if the tablet has a motor Linux can use.
 - **Windows that move when they should**: fixes several cases where Firefox stayed hidden behind the
@@ -38,6 +44,10 @@ Hold a key for a little under half a second:
 | **A letter** | Its accents open (`e` → `é`, `è`, `ê`…). Slide to the one you want and release. Release without sliding and the menu stays open, so you can tap one. |
 | **Backspace** | Erases continuously, letter by letter and then word by word. |
 | **Shift** | Caps lock. |
+
+The split keyboard in landscape:
+
+![Split keyboard](docs/split.png)
 
 In landscape, GNOME 51 alone, then with Two Thumbs:
 
@@ -93,6 +103,10 @@ turn it off or erase the words in the settings.
 | File | Role |
 | --- | --- |
 | `extension/extension.js` | size, look, finger tracking, window position |
+| `extension/split.js` | cuts the keyboard in two in landscape |
+| `extension/text.js` | knows the text being typed, even when the app reports it late |
+| `extension/edit.js` | select all, cut, copy and paste keys |
+| `extension/open.js` | opens the keyboard in the apps chosen in the settings |
 | `extension/words.js`, `words.py` | suggestion bar, and the engine in its own process so typing never waits |
 | `extension/vibration.js`, `vibration.py` | vibration through the kernel's force feedback interface |
 | `tools/build_words.py` | rebuilds the word database |
@@ -102,5 +116,8 @@ turn it off or erase the words in the settings.
 
 The code is under [GPL-2.0-or-later](LICENSE), like GNOME Shell. The word database `extension/words.db` is
 under CC BY-SA 4.0: see [DATA-LICENSE.md](DATA-LICENSE.md) for its sources.
+
+`extension/open.js` is inspired by [TechNick Native OSK Fix](https://github.com/nicksimoneau/technick-native-osk-fix),
+under the [MIT license](extension/LICENSE-TechNick).
 
 This project is not affiliated with GNOME.
