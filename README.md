@@ -20,8 +20,9 @@ built into GNOME, so it still opens on its own, on the lock screen too.
   slips or a second thumb landing too early can lose a letter. Here the keyboard follows every finger
   and picks the nearest key.
 - **Full width**, in portrait and in landscape, with an adjustable height.
-- **Split in two in landscape**, if you turn it on in the settings: one half under each thumb, with the
-  middle letters on both sides and an adjustable width.
+- **Split in two in landscape**, if you turn it on in the settings: one half under each thumb
+  ([see below](#split-keyboard)).
+- **Digits and signs without changing page**: slide down on a letter ([see below](#slide-down-for-digits-and-signs)).
 - **Copy and paste keys**: select all, cut, copy and paste without a long press in the app
   ([see below](#copy-and-paste)).
 - **Word suggestions** in French and English, together or one at a time. Tap a word to use it: nothing is
@@ -33,6 +34,22 @@ built into GNOME, so it still opens on its own, on the lock screen too.
 - **Vibration** on each key, with adjustable strength, if the tablet has a motor Linux can use.
 - **Windows that move when they should**: fixes several cases where Firefox stayed hidden behind the
   keyboard, or went up for no reason.
+
+### Split keyboard
+
+![Split keyboard](docs/split.png)
+
+The layout follows Apple's split keyboard: about five letters per row on each side, with Delete and Enter under
+the right thumb. Only the G and the V are on both sides, so either thumb can take them (on QWERTY and AZERTY).
+Turn it on in the settings, where you can also change the width of the halves. It only applies in landscape.
+
+### Slide down for digits and signs
+
+![Sliding down on the T types a 5](docs/slide-down.png)
+
+Each letter shows a small digit or sign. Put your finger on the letter and slide down to type it: digits on the
+first row, signs such as `@`, `#`, `!` and `?` on the other two. Slide back up before releasing to get the letter
+after all. It works in portrait and in landscape, on GNOME 51, and can be turned off in the settings.
 
 ### Copy and paste
 
@@ -71,18 +88,14 @@ Hold a key for a little under half a second:
 | **Backspace** | Erases continuously, letter by letter and then word by word. |
 | **Shift** | Caps lock. |
 
-The split keyboard in landscape:
-
-![Split keyboard](docs/split.png)
-
 In landscape, GNOME 51 alone, then with Two Thumbs:
 
 ![Landscape, before and after](docs/landscape-before-after.png)
 
 ## Requirements
 
-- GNOME Shell **51**, or **50** with some features missing: finger tracking, sliding to accents and
-  moving the cursor need 51.
+- GNOME Shell **51**, or **50** with some features missing: finger tracking, sliding down for
+  digits, sliding to accents and moving the cursor need 51.
 - `python3`, for the suggestions and the vibration. No Python package to install.
 
 ## Install

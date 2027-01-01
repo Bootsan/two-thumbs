@@ -161,3 +161,9 @@ msgstr "Rechercher"
 
 msgid "No app with this name"
 msgstr "Aucune appli de ce nom"
+
+msgid "Slide down for digits and signs"
+msgstr "Glisser vers le bas pour les chiffres et les signes"
+
+msgid "Each letter shows in small what it types when you slide down on it."
+msgstr "Chaque lettre montre en petit ce qu'elle écrit quand on glisse dessus vers le bas."

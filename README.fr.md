@@ -20,8 +20,10 @@ celui de GNOME, qui s'ouvre donc toujours tout seul, y compris sur l'écran de v
   touches, un doigt qui dérape ou un second pouce posé trop tôt peuvent faire perdre une lettre. Ici, le
   clavier suit chaque doigt et choisit la touche la plus proche.
 - **Pleine largeur**, en portrait et en paysage, avec une hauteur réglable.
-- **Coupé en deux en paysage**, si tu l'actives dans les réglages : une moitié sous chaque pouce, les
-  lettres du milieu des deux côtés, et une largeur réglable.
+- **Coupé en deux en paysage**, si tu l'actives dans les réglages : une moitié sous chaque pouce
+  ([voir plus bas](#clavier-coupé-en-deux)).
+- **Chiffres et signes sans changer de page** : glisse vers le bas sur une lettre
+  ([voir plus bas](#glisser-vers-le-bas-pour-les-chiffres-et-les-signes)).
 - **Touches copier et coller** : tout sélectionner, couper, copier et coller sans appui long dans l'appli
   ([voir plus bas](#copier-et-coller)).
 - **Mots proposés** en français et en anglais, ensemble ou séparément. On touche un mot pour le prendre :
@@ -33,6 +35,23 @@ celui de GNOME, qui s'ouvre donc toujours tout seul, y compris sur l'écran de v
 - **Vibration** à chaque touche, de force réglable, si Linux sait utiliser le moteur de la tablette.
 - **Fenêtres qui remontent quand il faut** : corrige plusieurs cas où Firefox restait caché derrière le
   clavier, ou remontait pour rien.
+
+### Clavier coupé en deux
+
+![Clavier coupé en deux](docs/split.png)
+
+La disposition suit celle du clavier coupé d'Apple : environ cinq lettres par rangée de chaque côté, avec Effacer
+et Entrée sous le pouce droit. Seuls le G et le V sont des deux côtés, pour l'un ou l'autre pouce (en QWERTY et en
+AZERTY). Il s'active dans les réglages, où la largeur des moitiés se règle aussi. Il ne sert qu'en paysage.
+
+### Glisser vers le bas pour les chiffres et les signes
+
+![Glisser vers le bas sur le T écrit un 5](docs/slide-down.png)
+
+Chaque lettre montre en petit un chiffre ou un signe. Pose le doigt sur la lettre et glisse vers le bas pour
+l'écrire : les chiffres sur la première rangée, des signes comme `@`, `#`, `!` et `?` sur les deux autres. Remonte
+le doigt avant de relâcher pour retrouver la lettre. Ça marche en portrait et en paysage, sur GNOME 51, et se
+coupe dans les réglages.
 
 ### Copier et coller
 
@@ -72,18 +91,14 @@ Garde le doigt sur une touche un peu moins d'une demi-seconde :
 | **Effacer** | Efface en continu, lettre par lettre puis mot par mot. |
 | **Majuscule** | Verrouille les majuscules. |
 
-Le clavier coupé en deux, en paysage :
-
-![Clavier coupé en deux](docs/split.png)
-
 En paysage, GNOME 51 seul, puis avec Two Thumbs :
 
 ![Paysage, avant et après](docs/landscape-before-after.png)
 
 ## Il faut
 
-- GNOME Shell **51**, ou **50** avec des fonctions en moins : le suivi des doigts, le glissement vers les
-  accents et le déplacement du curseur demandent la version 51.
+- GNOME Shell **51**, ou **50** avec des fonctions en moins : le suivi des doigts, le glissement vers le
+  bas pour les chiffres, le glissement vers les accents et le déplacement du curseur demandent la version 51.
 - `python3`, pour les mots proposés et la vibration. Aucun paquet Python à installer.
 
 ## Installer

@@ -17,7 +17,7 @@
     </key>
     <key name="split-width" type="i">
       <range min="28" max="48"/>
-      <default>38</default>
+      <default>34</default>
       <summary>Width of the right half, in % of the screen. The left one follows.</summary>
     </key>
     <key name="helped-apps" type="as">
@@ -27,6 +27,10 @@
     <key name="windows-without-launcher" type="as">
       <default>[]</default>
       <summary>Last windows seen without a launcher (AppImage...), offered in the settings</summary>
+    </key>
+    <key name="flick" type="b">
+      <default>true</default>
+      <summary>Slide down on a letter to type the digit or sign above it</summary>
     </key>
     <key name="theme" type="s">
       <choices>

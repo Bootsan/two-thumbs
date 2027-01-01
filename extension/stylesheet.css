@@ -25,6 +25,27 @@
   icon-size: 26px;
 }
 
+/* Digit or sign typed by sliding down on a letter. */
+.two-thumbs #keyboard .two-thumbs-sign {
+  font-size: 0.5em;
+  padding-top: 2px;
+}
+.two-thumbs #keyboard .two-thumbs-sign.two-thumbs-sign-chosen {
+  font-size: 1em;
+}
+.two-thumbs-dark #keyboard .two-thumbs-sign {
+  color: #c4c4c8;
+}
+.two-thumbs-light #keyboard .two-thumbs-sign {
+  color: #85858b;
+}
+.two-thumbs-dark #keyboard .two-thumbs-sign.two-thumbs-sign-chosen {
+  color: #ffffff;
+}
+.two-thumbs-light #keyboard .two-thumbs-sign.two-thumbs-sign-chosen {
+  color: #000000;
+}
+
 /* ---------- Suggestions: spread over the full width ---------- */
 .two-thumbs #keyboard .word-suggestions {
   height: 44px;
@@ -191,6 +212,7 @@
 
 /* ---------- Moving the cursor: the letters fade out ---------- */
 .two-thumbs #keyboard.two-thumbs-cursor .keyboard-key,
-.two-thumbs #keyboard.two-thumbs-cursor .keyboard-key.default-key {
+.two-thumbs #keyboard.two-thumbs-cursor .keyboard-key.default-key,
+.two-thumbs #keyboard.two-thumbs-cursor .two-thumbs-sign {
   color: transparent;
 }

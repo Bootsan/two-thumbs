@@ -327,7 +327,6 @@ export class Words {
         const page = this._keyboard._currentPage;
         if (page === this._layoutPage)
             return;
-        this._layoutPage = page;
         const letters = page.get_children()
             .filter(key => /^\p{L}$/u.test(key.keyButton?.label ?? ''))
             .map(key => {
@@ -335,6 +334,10 @@ export class Words {
                 const [width, height] = key.get_transformed_size();
                 return {letter: key.keyButton.label.toLowerCase(), x: x + width / 2, y: y + height / 2, width, height};
             });
+        // New keys have no place yet: wait for the next time.
+        if (!page.has_allocation() || letters.some(({x, width}) => !Number.isFinite(x) || width <= 0))
+            return;
+        this._layoutPage = page;
         const neighbours = {};
         for (const a of letters) {
             // On the split keyboard, some letters are there twice.

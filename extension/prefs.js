@@ -172,6 +172,8 @@ export default class TwoThumbsPreferences extends ExtensionPreferences {
         const look = this._group(page, _('Look'));
         look.add(this._choice(settings, 'theme', _('Colours'),
             {auto: _('Same as GNOME'), light: _('Light'), dark: _('Dark')}));
+        look.add(this._switch(settings, 'flick', _('Slide down for digits and signs'),
+            _('Each letter shows in small what it types when you slide down on it.')));
         look.add(this._switch(settings, 'popups', _('Letter popups'),
             _('If TouchUp shows its own, those are kept instead.')));
     }

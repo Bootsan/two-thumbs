@@ -14,7 +14,7 @@ import {Extension, InjectionManager, gettext as _} from 'resource:///org/gnome/s
 
 import {EditKeys} from './edit.js';
 import {TapToOpen} from './open.js';
-import {splitPages} from './split.js';
+import {isSign, splitPages} from './split.js';
 import {Words} from './words.js';
 import {Vibrator} from './vibration.js';
 
@@ -49,6 +49,11 @@ const SLIDE_THRESHOLD = 10;
 const CURSOR_STEP_X = 9;
 const CURSOR_STEP_Y = 28;
 
+// Sliding down on a key types its sign: how far the finger goes, in parts of the height of the key, and
+// how far back it must come to get the letter again.
+const FLICK = 0.35;
+const FLICK_BACK = 0.2;
+
 const LONG_PRESS_DELAY = 400;
 // Below this, the letter first aimed at counts even if the finger slips. Beyond it, the finger can
 // slide to another letter, with a margin so that it does not change by accident.
@@ -57,8 +62,9 @@ const KEY_MARGIN = 6;
 const ERASE_REPEAT = 60;
 const ERASE_LETTERS = 25;
 const ERASE_WORD_REPEAT = 200;
-// Time left for a key such as Enter to reach the application before the text that follows.
-const DELAY_AFTER_KEY = 30;
+// Time left for a key such as Enter or Backspace to reach the application before the text that follows.
+// Firefox reads both at once when it is busy, and then handles the text first: "probleèmes".
+const DELAY_AFTER_KEY = 100;
 // Cells of GNOME's grid for a key of width 1.
 const KEY_SIZE = 2;
 // Padding of the bar above the keys, as in stylesheet.css.
@@ -141,6 +147,10 @@ class TwoThumbsKeyPopup extends St.Widget {
         this._letter = letter;
     }
 
+    set text(text) {
+        this._letter.text = text;
+    }
+
     vfunc_allocate(box) {
         super.vfunc_allocate(box);
         const {boxX, boxWidth, boxHeight} = this._shape;
@@ -210,6 +220,7 @@ export default class TwoThumbsExtension extends Extension {
             },
             'changed::edit-keys', () => this._rebuildKeyboard(),
             'changed::split', () => this._updateSplit(Main.keyboard._keyboard),
+            'changed::flick', () => this._rebuildKeys(Main.keyboard._keyboard),
             'changed::split-width', () => this._updateSplit(Main.keyboard._keyboard),
             'changed::height-portrait', () => Main.keyboard._keyboard?._relayout(),
             'changed::height-landscape', () => Main.keyboard._keyboard?._relayout(),
@@ -362,6 +373,11 @@ export default class TwoThumbsExtension extends Extension {
         // gap on the right. Put it back as on the normal layout.
         this._injections.overrideMethod(proto, '_addRowKeys', original => function (keys, page, ...args) {
             const [emojis] = args;
+            // The same place on the page of digits and signs gives the sign of the letter.
+            const row = this._ttHeldRows
+                ? this._ttHeldRows.get(page)?.length ?? 0
+                : page._ttRows = (page._ttRows ?? -1) + 1;
+            keys.filter(isSign).forEach((key, i) => (key.place ??= `${row} ${i}`));
             // Split keyboard: where to cut depends on all the rows.
             if (this._ttHeldRows) {
                 const rows = this._ttHeldRows.get(page) ?? [];
@@ -369,7 +385,7 @@ export default class TwoThumbsExtension extends Extension {
                 this._ttHeldRows.set(page, rows);
                 return;
             }
-            const actions = keys.filter(t => t.action !== 'emoji' || emojis).map(t => t.action);
+            const shown = keys.filter(t => t.action !== 'emoji' || emojis);
             const already = page.get_n_children();
             const {purpose} = this._keyboardController;
             if (!this._ttWantedSplit &&
@@ -382,7 +398,8 @@ export default class TwoThumbsExtension extends Extension {
             original.call(this, keys, page, ...args);
             // GNOME does not say what a key does: note it for _putFinger.
             page.get_children().slice(already).forEach((key, i) => {
-                key._ttAction = actions[i] ?? null;
+                key._ttAction = shown[i]?.action ?? null;
+                key._ttPlace = shown[i]?.place;
             });
         });
 
@@ -435,6 +452,12 @@ export default class TwoThumbsExtension extends Extension {
     _updateSplit(keyboard) {
         if (!keyboard?._layers || keyboard !== Main.keyboard._keyboard ||
             keyboard._ttWantedSplit === this._splitShare(keyboard._keyboardController.purpose))
+            return;
+        this._rebuildKeys(keyboard);
+    }
+
+    _rebuildKeys(keyboard) {
+        if (!keyboard?._layers)
             return;
         this._forgetFingers(keyboard);
         keyboard._updateKeys();
@@ -743,6 +766,52 @@ export default class TwoThumbsExtension extends Extension {
             for (const key of page.get_children())
                 this._followKey(keyboard, key);
         }
+        this._addSigns(keyboard);
+    }
+
+    // Small digit or sign above each letter, typed by sliding down.
+    _addSigns(keyboard) {
+        const {default: small, shift: capitals, opt} = keyboard._layers ?? {};
+        if (!FOLLOW_FINGERS || !opt || !this._settings.get_boolean('flick'))
+            return;
+        const signs = new Map(opt.get_children().filter(key => key._ttPlace)
+            .map(key => [key._ttPlace, key.keyButton.label]));
+        for (const key of [small, capitals].flatMap(page => page?.get_children() ?? [])) {
+            const button = key.keyButton;
+            let sign = key._ttPlace && signs.get(key._ttPlace);
+            if (sign === button?.label)
+                sign = null;
+            // A letter without a sign still lines up with the others.
+            if (!sign && !/^\p{L}$/u.test(button?.label ?? ''))
+                continue;
+            const face = new St.Widget({layout_manager: new Clutter.BinLayout(), x_expand: true, y_expand: true});
+            const middle = {x_expand: true, y_expand: true, x_align: Clutter.ActorAlign.CENTER};
+            const letter = new St.Label({...middle, text: button.label, y_align: Clutter.ActorAlign.CENTER, translation_y: 6});
+            const hint = new St.Label({...middle, text: sign ?? '', y_align: Clutter.ActorAlign.START, style_class: 'two-thumbs-sign'});
+            face.add_child(letter);
+            face.add_child(hint);
+            button.set_child(face);
+            if (sign)
+                key._ttSign = {text: sign, letter, hint};
+        }
+    }
+
+    _setFlick(finger, flick) {
+        if (!!finger.flick === flick)
+            return;
+        const {key} = finger;
+        const {text, letter, hint} = key._ttSign;
+        finger.flick = flick ? text : null;
+        letter.opacity = flick ? 60 : 255;
+        if (flick) {
+            clearTimeout(finger.timer);
+            hint.add_style_class_name('two-thumbs-sign-chosen');
+        } else {
+            hint.remove_style_class_name('two-thumbs-sign-chosen');
+        }
+        const popup = this._popups?.get(key.keyButton);
+        if (popup)
+            popup.text = flick ? text : key.keyButton.label;
     }
 
     // The popup follows the pressed state of the key.
@@ -784,6 +853,7 @@ export default class TwoThumbsExtension extends Extension {
         const queue = [];
         let waiting = 0;
         let closed = false;
+        let lastKey = 0;
 
         const resume = () => {
             waiting = 0;
@@ -793,9 +863,17 @@ export default class TwoThumbsExtension extends Extension {
         const advance = () => {
             if (closed || waiting || !queue.length)
                 return;
+            const now = GLib.get_monotonic_time() / 1000;
+            const delay = Math.ceil(lastKey + DELAY_AFTER_KEY - now);
+            if (!queue[0].action && delay > 0) {
+                waiting = GLib.timeout_add(GLib.PRIORITY_DEFAULT, delay, resume);
+                return;
+            }
             const item = queue.shift();
             if (item.action) {
-                waiting = GLib.timeout_add(GLib.PRIORITY_DEFAULT, DELAY_AFTER_KEY, resume);
+                // The next key does not have to wait: keys stay in order.
+                lastKey = now;
+                waiting = GLib.idle_add(GLib.PRIORITY_DEFAULT + 10, resume);
                 item.action();
                 return;
             }
@@ -959,7 +1037,7 @@ export default class TwoThumbsExtension extends Extension {
             return true;
         }
 
-        const finger = {key, page, x, y, date: GLib.get_monotonic_time(), mode: 'key', done: false};
+        const finger = {key, page, x, y, start: [x, y], date: GLib.get_monotonic_time(), mode: 'key', done: false};
         keyboard._ttFingers.set(id, finger);
         this._vibrator.vibrate();
         key.keyButton.add_style_pseudo_class('active');
@@ -1001,6 +1079,8 @@ export default class TwoThumbsExtension extends Extension {
             this._chooseAccent(finger);
         } else if (finger.mode === 'cursor') {
             this._moveCursor(keyboard, finger);
+        } else if (!finger.done && this._flicks(finger)) {
+            this._setFlick(finger, true);
         } else if (!finger.done && !finger.key._ttAction && !finger.key._keyval &&
             finger.page === keyboard._currentPage &&
             (GLib.get_monotonic_time() - finger.date) / 1000 > SHORT_PRESS_TIME) {
@@ -1015,8 +1095,22 @@ export default class TwoThumbsExtension extends Extension {
             finger.key.keyButton.remove_style_pseudo_class('active');
             key.keyButton.add_style_pseudo_class('active');
             finger.key = key;
+            finger.start = [x, y];
             this._waitForLongPress(keyboard, finger);
         }
+    }
+
+    // The finger slides down from a key that has a sign.
+    _flicks(finger) {
+        const {key, x, y, start} = finger;
+        if (!key._ttSign)
+            return false;
+        const down = y - start[1];
+        const needed = key.height * (finger.flick ? FLICK_BACK : FLICK);
+        const flicks = down > needed && Math.abs(x - start[0]) < down;
+        if (!flicks && finger.flick)
+            this._setFlick(finger, false);
+        return flicks;
     }
 
     // Returns true if the finger was being followed. Without accept, nothing is typed.
@@ -1041,6 +1135,8 @@ export default class TwoThumbsExtension extends Extension {
         } else if (finger.mode === 'key' && accept) {
             this._type(keyboard, finger);
         }
+        if (finger.flick)
+            this._setFlick(finger, false);
         return true;
     }
 
@@ -1056,7 +1152,9 @@ export default class TwoThumbsExtension extends Extension {
             [small, capitals].includes(page) && [small, capitals].includes(finger.page))
             key = page.get_child_at_index(finger.page.get_children().indexOf(key)) ?? key;
 
-        if (key._keyval) {
+        if (finger.flick) {
+            key.emit('commit', finger.flick);
+        } else if (key._keyval) {
             this._noteKey(key);
             keyboard._ttSend(() => key.keyButton.emit('clicked', 1));
         } else {
@@ -1237,6 +1335,7 @@ export default class TwoThumbsExtension extends Extension {
             this._popups.set(button, popup);
         }
         popup.wanted = true;
+        popup.text = button.label;
         Main.layoutManager.uiGroup.set_child_above_sibling(popup, null);
         popup.show();
     }
